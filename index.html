@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>다낭 3박 5일 여행계획표 — 작성틀</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --paper:#f7f4ee; --card:#ffffff;
+    --ink:#1b2b2f; --ink-2:#41565c; --muted:#7c8b90;
+    --line:#ece6dc; --line-2:#f3efe7;
+    --ocean:#0e6b74; --ocean-d:#0a4b52; --ocean-2:#3fa3a0; --ocean-soft:#e8f2f2;
+    --terra:#c2694c; --terra-soft:#fbefe9; --terra-ink:#8e4526;
+    --sand:#f7f2e9; --over:#b4442c;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink); background:var(--paper);
+    background-image:radial-gradient(1100px 520px at 8% -12%, #fffdf9 0%, rgba(255,253,249,0) 62%),
+                     radial-gradient(900px 500px at 102% 0%, #eef6f6 0%, rgba(238,246,246,0) 55%);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,
+      "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    font-size:13px; line-height:1.5; letter-spacing:-.005em;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:#cfe6e7}
+
+  /* ── 툴바 ─────────────────────────────── */
+  .toolbar{
+    position:sticky; top:0; z-index:30; background:rgba(255,255,255,.82);
+    backdrop-filter:saturate(160%) blur(14px); border-bottom:1px solid var(--line);
+    padding:7px 14px; padding-top:max(7px, env(safe-area-inset-top));
+  }
+  .tb-inner{max-width:1560px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .brand{font-weight:800; color:var(--ocean-d); font-size:12.5px; letter-spacing:-.02em;
+    display:flex; align-items:center; gap:6px}
+  .brand .badge{background:var(--ocean-soft); color:var(--ocean); font-size:9.5px; font-weight:800;
+    letter-spacing:.04em; border-radius:999px; padding:2px 7px}
+  .tb-btns{margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+  .status{font-size:10.5px; color:var(--muted); white-space:nowrap}
+  .btn{
+    border:1px solid var(--ocean); background:var(--ocean); color:#fff; border-radius:999px;
+    padding:6px 12px; font-size:11.5px; font-weight:700; font-family:inherit; cursor:pointer;
+    letter-spacing:.01em; white-space:nowrap; -webkit-tap-highlight-color:transparent;
+    box-shadow:0 6px 14px -10px rgba(10,75,82,.9);
+  }
+  .btn.ghost{background:#fff; color:var(--ink-2); border-color:#e2dbcf; box-shadow:none}
+  .btn:active{transform:translateY(1px)}
+
+  .wrap{max-width:1560px; margin:0 auto; padding:12px 14px 40px}
+
+  /* ── 히어로 (제목 + 기본 정보 4칸) ────── */
+  .hero{
+    position:relative; overflow:hidden; border-radius:20px; padding:17px 20px 15px;
+    background:linear-gradient(135deg,#0a4b52 0%,#0e6b74 48%,#1d8a88 100%);
+    color:#fff; margin-bottom:11px;
+    box-shadow:0 24px 48px -32px rgba(9,64,70,.85);
+    print-color-adjust:exact; -webkit-print-color-adjust:exact;
+  }
+  .hero:after{
+    content:""; position:absolute; right:-70px; top:-100px; width:300px; height:300px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, rgba(255,255,255,.24), rgba(255,255,255,0) 68%);
+    pointer-events:none;
+  }
+  .kicker{font-size:9.5px; letter-spacing:.2em; font-weight:800; color:rgba(255,255,255,.7); text-transform:uppercase}
+  .hero h1{font-size:22px; line-height:1.25; margin:5px 0 0; letter-spacing:-.035em; font-weight:800; color:#fff}
+  .hero h1.ed{display:block}
+  .hero .sub{font-size:12.5px; color:rgba(255,255,255,.82); margin-top:3px; font-weight:500}
+  .hero .ed{display:inline-block; max-width:100%}
+  .hero .ed:focus{background:rgba(255,255,255,.16); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+  .hero .ed:empty:before{color:rgba(255,255,255,.5)}
+
+  .facts{
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px 16px; margin-top:13px;
+    border-top:1px solid rgba(255,255,255,.2); padding-top:11px; position:relative; z-index:1;
+  }
+  .fact{min-width:0}
+  .fact .k{font-size:9.5px; letter-spacing:.14em; font-weight:800; color:rgba(255,255,255,.62); margin-bottom:2px}
+  .fact .v{font-size:12.3px; line-height:1.4; font-weight:600; color:#fff}
+  .fact .sm{font-size:10.5px; font-weight:500; color:rgba(255,255,255,.72)}
+
+  /* ── 꼭 지킬 것 ───────────────────────── */
+  .alert{
+    display:flex; gap:6px 12px; align-items:flex-start; flex-wrap:wrap;
+    background:var(--terra-soft); border:1px solid #f2dcd1; border-radius:14px;
+    padding:8px 13px; margin-bottom:11px;
+  }
+  .alert .ttl{font-size:10px; font-weight:800; letter-spacing:.1em; color:var(--terra);
+    flex:0 0 auto; padding-top:2px}
+  .alert ul{display:flex; flex-wrap:wrap; gap:2px 20px; margin:0; padding:0; list-style:none; flex:1 1 320px}
+  .alert li{position:relative; padding-left:11px; font-size:11.5px; color:#6d4331; max-width:100%}
+  .alert li:before{content:""; position:absolute; left:0; top:.62em; width:4px; height:4px; border-radius:50%; background:var(--terra)}
+  .alert b{color:var(--terra-ink); font-weight:800}
+
+  /* ── 패널 ─────────────────────────────── */
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:12px 14px; margin-bottom:11px; min-width:0;
+    box-shadow:0 1px 2px rgba(27,43,47,.03), 0 14px 34px -28px rgba(27,43,47,.55);
+  }
+  .phead{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:9px}
+  .phead h2{font-size:13.5px; margin:0; color:var(--ocean-d); font-weight:800; letter-spacing:-.02em;
+    display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .ico{display:inline-flex; align-items:center; justify-content:center; width:23px; height:23px;
+    border-radius:8px; background:var(--ocean-soft); font-size:12px; line-height:1; flex:0 0 auto}
+  .sechint{font-size:10.5px; color:#9aa8ac; font-weight:600; letter-spacing:0}
+  .phead .tools{margin-left:auto; display:flex; gap:5px; align-items:center; flex-wrap:wrap}
+
+  /* ── 일자별: 가로 5열 ─────────────────── */
+  .day-grid{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; align-items:stretch}
+  .day-col{
+    position:relative; overflow:hidden; border:1px solid var(--line); border-radius:14px;
+    background:#fff; padding:10px 10px 9px; min-width:0; display:flex; flex-direction:column;
+    box-shadow:0 10px 24px -22px rgba(27,43,47,.5);
+  }
+  .day-col > .add{margin-top:auto; align-self:flex-start}
+  .day-col:before{content:""; position:absolute; inset:0 0 auto 0; height:3px;
+    background:linear-gradient(90deg,var(--ocean) 0%,var(--ocean-2) 100%)}
+  .day-col h3{font-size:11.5px; margin:2px 0 6px; display:flex; align-items:baseline; gap:6px;
+    flex-wrap:wrap; line-height:1.35}
+  .tag{display:inline-block; background:var(--ocean); color:#fff; border-radius:999px;
+    font-size:10.5px; font-weight:800; letter-spacing:.02em; padding:3px 9px; white-space:nowrap; outline:none}
+  .dsub{font-size:10.8px; color:var(--muted); font-weight:700; letter-spacing:-.01em}
+
+  .day-tabs{display:none; margin-left:auto; gap:5px; align-items:center; flex-wrap:wrap}
+  .day-tabs button{
+    border:1px solid #e2dbcf; background:#fff; color:var(--ink-2); border-radius:999px;
+    padding:4px 10px; font-size:11px; font-weight:700; font-family:inherit; cursor:pointer;
+    letter-spacing:-.01em;
+  }
+  .day-tabs button.on{background:var(--ocean); border-color:var(--ocean); color:#fff;
+    box-shadow:0 6px 14px -10px rgba(10,75,82,.9)}
+  .day-tabs button.view{color:var(--ocean); border-color:#c8dcdd; background:#f5fbfb}
+
+  /* ── 표 ───────────────────────────────── */
+  table{width:100%; border-collapse:collapse; table-layout:fixed}
+  th,td{padding:3px 4px; border-bottom:1px solid var(--line-2); vertical-align:top;
+    text-align:left; word-break:break-word}
+  th{background:var(--sand); font-size:10px; letter-spacing:.05em; color:#94836c; font-weight:800;
+    white-space:nowrap; border-bottom:1px solid var(--line)}
+  th:first-child{border-top-left-radius:7px}
+  th:last-child{border-top-right-radius:7px}
+  tbody tr:last-child td{border-bottom:0}
+  td.t{width:38px; color:var(--ocean); font-weight:800; font-size:11.2px; white-space:nowrap;
+    padding-top:4px; font-variant-numeric:tabular-nums}
+  td.act,th.act{width:20px; padding:4px 0; text-align:center}
+  td.ck,th.ck{width:32px; padding:4px 0; text-align:center}
+  .place{font-size:11.8px; line-height:1.34; font-weight:650; color:#22343a}
+  .memo{font-size:10.5px; color:#8b989c; line-height:1.36; min-height:1.05em}
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  table.pw{min-width:520px}
+  table.pw2{min-width:600px}
+
+  /* ── 편집 영역 ────────────────────────── */
+  .ed{min-height:1.25em; outline:none; cursor:text; user-select:text; -webkit-user-select:text;
+      border-radius:5px; word-break:break-word}
+  .ed:empty:before{content:attr(data-ph); color:#c9d2d4}
+  .ed:focus{background:#f2fbfb; box-shadow:inset 0 0 0 1px #a9d5d6}
+  .note{font-size:10.5px; color:#93a0a4; margin:6px 0 0; line-height:1.4; letter-spacing:-.01em}
+  .note:empty:before{content:attr(data-ph); color:#c9d2d4}
+
+  /* ── 버튼 ─────────────────────────────── */
+  .del{border:0; background:#f2efea; color:#b3aca0; border-radius:50%; width:18px; height:18px;
+       font-size:9px; line-height:1; cursor:pointer; padding:0; font-family:inherit}
+  .del:active{background:#e8e2d9}
+  .add{display:inline-block; margin-top:6px; border:1px dashed #c8dcdd; background:#f8fcfc;
+       color:var(--ocean); border-radius:999px; padding:3px 11px; font-size:10.8px; font-weight:800;
+       font-family:inherit; cursor:pointer; letter-spacing:.01em}
+  .add:active{background:#eef8f8}
+
+  /* ── 금액 입력 ────────────────────────── */
+  input.amount, input.budget, input.actual, input.qty{
+    width:100%; border:0; background:transparent; font:inherit; font-size:11.8px;
+    text-align:right; color:var(--ink); padding:2px 1px; border-radius:4px;
+    font-variant-numeric:tabular-nums;
+  }
+  input.amount:focus, input.budget:focus, input.actual:focus, input.qty:focus{outline:none; background:#f2fbfb}
+  input.qty{text-align:center}
+  tfoot td{border-top:1px solid #d9d1c3; border-bottom:0; font-weight:800; color:var(--ocean-d); font-size:11.8px}
+  td.diff{font-size:11.5px; text-align:right; color:var(--ink-2); white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  td.diff.over{color:var(--over); font-weight:800}
+
+  /* ── 아래쪽 대시보드 그리드 ───────────── */
+  .later{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:11px; align-items:start; margin-bottom:11px}
+  .later > .panel{margin-bottom:0; grid-column:span 3}
+
+  /* ── 체크리스트 ───────────────────────── */
+  .chk-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px}
+  .chk-group{min-width:0}
+  .chk-group h3{font-size:11px; margin:0 0 3px; color:var(--ocean); font-weight:800; letter-spacing:.02em}
+  ul.chk-list{list-style:none; margin:0; padding:0}
+  ul.chk-list li{display:flex; align-items:flex-start; gap:6px; padding:3px 0;
+    border-bottom:1px dashed var(--line-2)}
+  ul.chk-list li:last-child{border-bottom:0}
+  ul.chk-list li .ed{flex:1; font-size:11.5px; line-height:1.35}
+  input.chk{width:15px; height:15px; margin:2px 0 0; flex:0 0 auto; accent-color:var(--ocean);
+    border-radius:4px}
+  input.chk:checked + .ed{color:#b3bcc0; text-decoration:line-through}
+
+  /* ── 폭에 따른 단 전환 ────────────────── */
+  @media (max-width:1279px){
+    .day-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .later{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .later > .panel{grid-column:auto}
+  }
+  @media (max-width:899px){
+    /* ── 기본(JS 없음·카톡 파일뷰어·아이폰 파일 앱 QuickLook) : 다섯 날을 모두 그대로 보여 준다 ── */
+    .day-grid{display:block}
+    .day-grid .day-col{display:block}
+    .day-grid .day-col + .day-col{margin-top:10px}
+    /* ── JS 가 정상 실행을 마치고 js-ready 를 붙인 뒤에만 '하루씩 탭 보기'를 켠다 ── */
+    html.js-ready .day-tabs{display:flex}
+    html.js-ready .day-grid .day-col{display:none}
+    html.js-ready .day-grid .day-col.is-active{display:block}
+    html.js-ready .day-grid.all-view{display:flex; gap:10px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+      scroll-snap-type:x proximity; padding-bottom:6px; align-items:flex-start}
+    html.js-ready .day-grid.all-view .day-col{display:block; flex:0 0 min(84vw,320px); scroll-snap-align:start}
+    .facts{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px}
+    .later{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    /* 상단 고정바를 납작하게 — 일정 볼 화면을 넓게 */
+    .toolbar{padding:6px 10px; padding-top:max(6px, env(safe-area-inset-top))}
+    .tb-inner{gap:6px}
+    .tb-btns{margin-left:0; flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto;
+      -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:1px}
+    .tb-btns::-webkit-scrollbar{display:none}
+    .status{display:none}
+    .btn{padding:6px 10px; font-size:11px}
+    .chk-grid{grid-template-columns:1fr}
+    .hero{padding:15px 16px 13px; border-radius:18px}
+    .hero h1{font-size:19px}
+    .wrap{padding:10px 11px 36px}
+    /* 표가 가로로 더 있다는 신호 */
+    .scroll{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),rgba(0,0,0,.25));
+      mask-image:linear-gradient(to right,#000 calc(100% - 22px),rgba(0,0,0,.25))}
+  }
+  @media (min-width:900px){ .day-tabs .view{display:none} }
+
+  footer.page{font-size:10.5px; color:#a2adaf; line-height:1.55; margin-top:4px; padding:0 2px}
+  footer.page .ed{display:inline-block}
+
+  /* ── 인쇄 ─────────────────────────────── */
+  @media print{
+    @page{ size:A4 landscape; margin:8mm 7mm; }
+    body{background:#fff; font-size:8.6pt; line-height:1.3; print-color-adjust:exact; -webkit-print-color-adjust:exact}
+    .toolbar, .add, .act, th.act, .del, .day-tabs, .hint{display:none !important}
+    td.ck, th.ck{display:table-cell !important}
+    .wrap{max-width:none; padding:0}
+    .hero{border-radius:0; padding:8px 10px; box-shadow:none; margin-bottom:6px}
+    .hero h1{font-size:14pt}
+    .facts{margin-top:6px; padding-top:6px; gap:2px 10px}
+    .panel, .day-col{border-radius:0; padding:6px 8px; margin-bottom:6px; box-shadow:none}
+    .day-grid{display:grid !important; grid-template-columns:repeat(5,1fr) !important; gap:5px !important}
+    .day-grid .day-col{display:block !important; flex:none !important; padding:5px 6px}
+    .later{grid-template-columns:repeat(2,1fr) !important; gap:6px !important}
+    .later > .panel{grid-column:auto !important}
+    .chk-grid{grid-template-columns:repeat(2,1fr) !important}
+    .ed:empty:before{content:"" !important}
+    .ed:focus{background:none; box-shadow:none}
+    .scroll{overflow:visible !important}
+    table{width:100% !important; table-layout:auto !important}
+    th{white-space:normal !important}
+    table.pw, table.pw2{min-width:0 !important}
+    th,td{padding:2px 3px}
+    tr, ul.chk-list li, .panel, .day-col{break-inside:avoid}
+    .phead h2{break-after:avoid}
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     2026-12-01 추가 — ① 꾹 눌러서 순서 옮기기 ② 글자 크기·색 편집
+     ══════════════════════════════════════════════════════════════ */
+  tr, ul.chk-list li{-webkit-touch-callout:none}
+
+  /* ── ① 순서 손잡이(⠿) ─────────────────────────────────────── */
+  .grip{
+    display:block; width:16px; height:11px; margin:0 auto 2px; padding:0;
+    border:0; background:transparent; position:relative; cursor:grab;
+    opacity:.5; transition:opacity .16s ease;
+    touch-action:none; -webkit-tap-highlight-color:transparent;
+  }
+  .grip i{position:absolute; left:2px; right:2px; height:1.5px; border-radius:1px;
+    background:#b7c4c7; display:block}
+  .grip i:nth-child(1){top:1px}
+  .grip i:nth-child(2){top:4.6px}
+  .grip i:nth-child(3){top:8.2px}
+  tr:hover .grip, .grip:focus, .grip:focus-visible{opacity:.95}
+  @media (hover:none){ .grip{opacity:.5} .grip:active{opacity:.9} }
+
+  /* 끌고 있는 동안 */
+  body.is-dragging{cursor:grabbing}
+  body.is-dragging *{-webkit-user-select:none !important; user-select:none !important}
+  body.is-dragging .grip{opacity:.15}
+  tr.drag-src{opacity:.45}
+  tr.drag-src > td{background:#eaf6f6}
+  li.drag-src{opacity:.45; background:#eaf6f6; border-radius:6px}
+
+  .drag-ghost{
+    position:fixed; z-index:9990; margin:0; pointer-events:none;
+    background:#fff; border-radius:11px; overflow:hidden;
+    box-shadow:0 22px 46px -16px rgba(10,75,82,.5), 0 0 0 2px #86c9ca;
+    opacity:.98; will-change:transform;
+  }
+  .drag-ghost table{min-width:0 !important; border-collapse:collapse; background:#fff}
+  .drag-ghost ul.chk-list{padding:0 8px; margin:0; list-style:none; background:#fff}
+  .drag-ghost .grip, .drag-ghost .del{visibility:hidden}
+
+  @keyframes rowflash{0%{background:#d3efef} 100%{background:transparent}}
+  tr.just-moved > td{animation:rowflash 1.1s ease}
+  li.just-moved{animation:rowflash 1.1s ease}
+
+  /* ── ② 글자 편집 막대 ─────────────────────────────────────── */
+  /* 글자 편집 막대 — HTML 에 처음부터 배치되어 JS 없이도 보인다 */
+  .fmtbar{
+    display:flex; max-width:1560px; margin:6px auto 0; padding:5px 0 3px;
+    border-top:1px dashed #e6e0d4; align-items:center; gap:7px; flex-wrap:wrap;
+  }
+  .fmtbar.on{display:flex}
+  .fb-g{display:flex; align-items:center; gap:4px}
+  .fb-lbl{font-size:10px; font-weight:800; color:#9aa8ac; letter-spacing:.04em; margin-right:1px}
+  .fb{
+    display:inline-flex; align-items:center; justify-content:center;
+    height:26px; min-width:30px; padding:0 9px; border-radius:8px;
+    border:1px solid #ded7ca; background:#fff; color:var(--ink-2);
+    font-family:inherit; font-size:12px; font-weight:800; cursor:pointer;
+    white-space:nowrap; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .fb:hover{background:#f6fbfb; border-color:#bcdcdd}
+  .fb:active{transform:translateY(1px)}
+  .fb-i{font-size:13px; min-width:34px}
+  .fb-size{font-size:11px; font-weight:800; color:var(--ocean); min-width:36px;
+    text-align:center; font-variant-numeric:tabular-nums}
+  .fb-sm{padding:0 8px; font-size:11px}
+  .fb-sep{width:1px; height:18px; background:#e6e0d4; flex:0 0 auto}
+  .sw{
+    width:22px; height:22px; border-radius:50%; padding:0; cursor:pointer;
+    border:1px solid rgba(20,40,45,.16); background:var(--c); flex:0 0 auto;
+    position:relative; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .sw:active{transform:scale(.9)}
+  .sw.on{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--ocean)}
+  .sw-reset{background:#fff}
+  .sw-reset:after{content:""; position:absolute; left:50%; top:50%; width:13px; height:1.5px;
+    background:#c2694c; transform:translate(-50%,-50%) rotate(-45deg); border-radius:1px}
+  .sw-custom{position:relative; width:22px; height:22px; border-radius:50%; cursor:pointer;
+    background:conic-gradient(#e06b6b,#e0a86b,#8fbf7a,#6bb3d6,#9d86d6,#e06b9c,#e06b6b);
+    border:1px solid rgba(20,40,45,.16); flex:0 0 auto; overflow:hidden}
+  .sw-custom input{position:absolute; inset:0; width:100%; height:100%; opacity:0;
+    border:0; padding:0; margin:0; cursor:pointer}
+  .fb-now{font-size:10.5px; font-weight:700; color:#9aa8ac; margin-left:auto; white-space:nowrap}
+  .fb-close{order:9; width:24px; height:24px; border-radius:50%; border:1px solid #e6e0d4;
+    background:#fff; color:#9aa8ac; font-size:10px; cursor:pointer; padding:0; line-height:1;
+    flex:0 0 auto}
+
+  @media (max-width:560px){
+    .fmtbar{gap:5px; flex-wrap:nowrap; overflow:hidden; padding:4px 0 3px}
+    .fmtbar .fb-g{flex:0 0 auto}
+    .fmtbar .fb-g.fb-colors{flex:1 1 auto; min-width:0; overflow-x:auto;
+      -webkit-overflow-scrolling:touch; scrollbar-width:none;
+      -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 12px), rgba(0,0,0,.2));
+      mask-image:linear-gradient(to right, #000 calc(100% - 12px), rgba(0,0,0,.2))}
+    .fmtbar .fb-g.fb-colors::-webkit-scrollbar{display:none}
+    .fb-lbl{display:none}
+    .fb-now{display:none}
+    .fb-close{order:-1; margin-right:2px}
+    .fb{height:26px; padding:0 6px; min-width:26px; font-size:11px}
+    .fb-i{min-width:32px}
+    .fb-sep{display:none}
+    .sw-custom{order:-1}
+    .sw, .sw-custom{width:24px; height:24px}
+  }
+
+  /* ── 상단 Safari 안내 배너 (JS 가 켜지면 자동으로 숨겨짐) ──── */
+  .notice{
+    max-width:1560px; margin:0 auto 6px; display:block;
+    background:linear-gradient(180deg,#fff7e8,#fdeed6); border:1px solid #efd6ac;
+    border-radius:12px; padding:7px 11px; font-size:11.6px; line-height:1.46;
+    color:#7a4a12; font-weight:600; letter-spacing:-.01em;
+    box-shadow:0 8px 18px -16px rgba(122,74,18,.55);
+  }
+  .notice p{margin:0}
+  .notice p + p{margin-top:2px; font-size:11px; color:#8b6330; font-weight:600}
+  .notice b{color:#a2540e; font-weight:800}
+  .notice .k{display:inline-block; border:1px solid #e3c795; background:#fffaf1; border-radius:6px;
+    padding:0 5px; font-size:11px; font-weight:800; color:#8a4c0f; white-space:nowrap}
+  html.js-ready .notice{display:none !important}
+  /* ── 2026-12-01 복구 ─────────────────────────────────────────────
+     JS 유무와 상관없이 '저장 · 인쇄·PDF · 초기화 · 사용법' 버튼,
+     항목 추가(＋)·삭제(✕) 버튼, 순서 손잡이(⠿), 글자 편집 막대를
+     절대 숨기지 않는다. (카톡 파일뷰어·파일 앱 미리보기처럼 JS 가
+     막힌 화면에서도 버튼이 그대로 보이도록 display 를 건드리지 않음) */
+  /* 보기 전용 모드에서는 상단바를 고정하지 않는다 — 안내를 읽고 나면 사라져 일정이 넓게 보인다 */
+  html:not(.js-ready) .toolbar{position:static; backdrop-filter:none}
+  .hint-view{display:none}
+  html:not(.js-ready) .hint-js{display:none}
+  html:not(.js-ready) .hint-view{display:inline}
+
+  /* 지금 편집 중인 칸 */
+  .ed-active{outline:2px solid #8fd0d1; outline-offset:1px}
+
+  /* ── 안내 토스트 ──────────────────────────────────────────── */
+  .tip{
+    position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(14px); z-index:60;
+    max-width:min(430px, calc(100vw - 24px)); width:max-content;
+    background:#12474e; color:#eaf6f6; border-radius:14px;
+    padding:11px 42px 11px 15px; font-size:11.8px; line-height:1.5;
+    box-shadow:0 18px 44px -18px rgba(0,0,0,.75);
+    opacity:0; pointer-events:none; transition:opacity .3s, transform .3s;
+  }
+  .tip.on{opacity:1; transform:translateX(-50%) translateY(0)}
+  .tip b{display:block; font-size:12.6px; margin-bottom:2px; color:#fff}
+  .tip-x{position:absolute; right:8px; top:8px; width:24px; height:24px; border-radius:50%;
+    border:0; background:rgba(255,255,255,.16); color:#fff; font-size:10px; cursor:pointer;
+    pointer-events:auto; line-height:1}
+
+  /* ── 사용법 ───────────────────────────────────────────────── */
+  .help-mask{position:fixed; inset:0; z-index:70; background:rgba(16,38,42,.45);
+    display:none; align-items:center; justify-content:center; padding:18px}
+  .help-mask.on{display:flex}
+  .help-box{background:#fff; border-radius:18px; max-width:430px; width:100%;
+    padding:18px 18px 14px; box-shadow:0 30px 60px -20px rgba(0,0,0,.5);
+    max-height:calc(100vh - 40px); overflow:auto}
+  .help-box h3{margin:0 0 10px; font-size:14px; color:var(--ocean-d); letter-spacing:-.02em}
+  .help-box ol{margin:0; padding-left:18px; font-size:12.2px; line-height:1.62; color:var(--ink-2)}
+  .help-box li{margin-bottom:9px}
+  .help-box b{color:var(--ocean)}
+  .help-box .k{display:inline-block; border:1px solid #ded7ca; border-radius:5px;
+    padding:0 4px; font-size:11px; background:#fbfaf7}
+  .help-ok{margin-top:4px; width:100%; border:0; border-radius:10px; background:var(--ocean);
+    color:#fff; font-family:inherit; font-weight:800; font-size:12.5px; padding:10px;
+    cursor:pointer; -webkit-tap-highlight-color:transparent}
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+  @media print{
+    .grip, .fmtbar, .tip, .help-mask, .drag-ghost, .notice{display:none !important}
+    .ed-active{outline:none !important}
+    tr.drag-src{opacity:1 !important}
+    tr.drag-src > td{background:transparent !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <!-- ══ Safari 안내 배너 : JS 가 정상 실행되면(html.js-ready) 자동으로 숨겨진다 ══ -->
+  <div class="notice" id="jsNotice" role="note">
+    <p>✏️ <b>아이폰 카톡 미리보기는 보기 전용</b>이라 수정·저장이 제한됩니다. <b>PC 브라우저나 웹 링크</b>(Safari·Chrome)에서 모든 편집·저장 기능이 작동합니다.</p>
+    <p>아래 일정·표·준비물은 이 화면에서도 모두 보입니다. <span class="k">저장</span> <span class="k">＋ 일정</span> <span class="k">✕</span> 같은 버튼은 Safari·Chrome으로 열면 그대로 눌립니다.</p>
+  </div>
+  <div class="tb-inner">
+    <div class="brand">✈️ 다낭 여행계획표 <span class="badge">작성틀 · v2</span></div>
+    <div class="tb-btns">
+      <span id="status" class="status">자동 저장 준비 중</span>
+      <button type="button" class="btn" data-action="save">저장</button>
+      <button type="button" class="btn ghost" data-action="print">인쇄 · PDF</button>
+      <button type="button" class="btn ghost" data-action="reset">초기화</button>
+      <button type="button" class="btn ghost" data-help="1" title="사용법">❓ 사용법</button>
+    </div>
+  </div>
+
+  <!-- ══ 글자 편집 막대 (항상 보임 · 칸을 누르면 그 칸이 대상) ══ -->
+  <div class="fmtbar" id="fmtBar">
+    <div class="fb-g">
+      <span class="fb-lbl">크기</span>
+      <button type="button" class="fb fb-i" data-size="down" aria-label="글자 작게">가−</button>
+      <button type="button" class="fb fb-i" data-size="up" aria-label="글자 크게">가＋</button>
+      <span class="fb-size" id="fbSize">13px</span>
+      <button type="button" class="fb fb-sm" data-size="reset">기본</button>
+    </div>
+    <span class="fb-sep"></span>
+    <div class="fb-g fb-colors">
+      <span class="fb-lbl">색</span>
+      <button type="button" class="sw sw-reset" data-color="" title="기본색" aria-label="기본색"></button>
+      <button type="button" class="sw" data-color="#1b2b2f" style="--c:#1b2b2f" title="먹색" aria-label="먹색"></button>
+      <button type="button" class="sw" data-color="#c0392b" style="--c:#c0392b" title="빨강" aria-label="빨강"></button>
+      <button type="button" class="sw" data-color="#d97a2b" style="--c:#d97a2b" title="주황" aria-label="주황"></button>
+      <button type="button" class="sw" data-color="#1f7a52" style="--c:#1f7a52" title="초록" aria-label="초록"></button>
+      <button type="button" class="sw" data-color="#1f6fb2" style="--c:#1f6fb2" title="파랑" aria-label="파랑"></button>
+      <button type="button" class="sw" data-color="#7b4fa8" style="--c:#7b4fa8" title="보라" aria-label="보라"></button>
+      <button type="button" class="sw" data-color="#0e6b74" style="--c:#0e6b74" title="틸" aria-label="틸"></button>
+      <label class="sw-custom" title="직접 색 고르기">
+        <input type="color" id="fbColor" value="#c0392b" aria-label="직접 색 고르기">
+      </label>
+    </div>
+    <span class="fb-now" id="fbTarget">칸을 먼저 눌러 주세요</span>
+  </div>
+</div>
+
+<div class="wrap">
+<div id="app">
+
+  <!-- ══ 히어로: 제목 + 기본 정보 4칸 ══ -->
+  <div class="hero">
+    <div class="kicker">Trip Plan · 다낭 3박 5일</div>
+    <h1 class="ed ed-title" contenteditable="true" data-ph="여행 제목">다낭 3박 5일 여행계획표</h1>
+    <div class="sub ed" contenteditable="true" data-ph="기간·인원">2026.12.31 목 – 2027.1.4 월 · 부모님 동반 3인</div>
+
+    <div class="facts">
+      <div class="fact">
+        <div class="k">가는 편</div>
+        <div class="v ed" contenteditable="true" data-ph="항공편">BX775 · 김해 12/31 20:50 → 다낭 23:50</div>
+      </div>
+      <div class="fact">
+        <div class="k">오는 편</div>
+        <div class="v ed" contenteditable="true" data-ph="항공편">BX776 · 다낭 1/4 00:45 → 김해 07:05</div>
+      </div>
+      <div class="fact">
+        <div class="k">예약번호</div>
+        <div class="v ed" contenteditable="true" data-ph="예약번호">비공개 <span class="sm">· 여행 중 직접 입력</span></div>
+      </div>
+      <div class="fact">
+        <div class="k">숙소</div>
+        <div class="v ed" contenteditable="true" data-ph="숙소">알타라 스위트 <span class="sm">· 120 Võ Nguyên Giáp · 3박</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 꼭 지킬 것 (가로 한 줄) ══ -->
+  <div class="alert">
+    <span class="ttl">꼭 지킬 것</span>
+    <ul>
+      <li class="ed" contenteditable="true">핑크성당 <b>16:30 폐장</b> — 15:30까지 도착 · 옌바이(Yên Bái) 후문</li>
+      <li class="ed" contenteditable="true">영흥사 <b>17:30 폐장</b> · 일몰 17:25 — 오후 3시 전에 먼저</li>
+      <li class="ed" contenteditable="true">스파필드 <b>마지막 예약 21:00</b> — 1/3은 20:30 도착으로 확정</li>
+    </ul>
+  </div>
+
+  <!-- ══ 일자별 일정: 가로 5열 (모바일은 탭) ══ -->
+  <section class="panel">
+    <div class="phead">
+      <h2><span class="ico">🗓</span>일자별 일정 <span class="sechint hint-js">칸을 눌러 고치고 · 꾹 눌러 끌면 순서 이동 · ＋로 행 추가</span><span class="sechint hint-view">보기 전용 · Safari로 열면 고칠 수 있어요</span></h2>
+      <div class="day-tabs" id="dayTabs">
+        <button type="button" data-day-tab="0" class="on">12/31</button>
+        <button type="button" data-day-tab="1">1/1</button>
+        <button type="button" data-day-tab="2">1/2</button>
+        <button type="button" data-day-tab="3">1/3</button>
+        <button type="button" data-day-tab="4">1/4</button>
+        <button type="button" class="view" id="viewBtn" data-action="toggle-view">↔ 다섯 날 한 번에</button>
+      </div>
+    </div>
+
+    <div class="day-grid" id="dayGrid">
+
+      <!-- 12/31 -->
+      <section class="day-col">
+        <h3><span class="tag ed" contenteditable="true">12/31 목</span><span class="ed dsub" contenteditable="true">도착 · 첫날 밤</span></h3>
+        <table>
+          <tbody>
+            <tr><td class="ed t" contenteditable="true">20:50</td><td><div class="ed place" contenteditable="true" data-ph="일정">김해공항 출발 (BX775)</div><div class="ed memo" contenteditable="true">2시간 시차</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">23:50</td><td><div class="ed place" contenteditable="true" data-ph="일정">다낭 도착</div><div class="ed memo" contenteditable="true">입국·수하물 30~50분</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">00:40</td><td><div class="ed place" contenteditable="true" data-ph="일정">공항 → 알타라 스위트</div><div class="ed memo" contenteditable="true">차 16분·6.7km · 그랩 또는 호텔 픽업</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">01:15</td><td><div class="ed place" contenteditable="true" data-ph="일정">체크인 후 취침</div><div class="ed memo" contenteditable="true">짐 많으면 7인승</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="add" data-action="add-row">＋ 일정</button>
+      </section>
+
+      <!-- 1/1 -->
+      <section class="day-col">
+        <h3><span class="tag ed" contenteditable="true">1/1 금</span><span class="ed dsub" contenteditable="true">영흥사 → 핑크성당 → 한시장 → 마사지 → 야경</span></h3>
+        <table>
+          <tbody>
+            <tr><td class="ed t" contenteditable="true">08:30</td><td><div class="ed place" contenteditable="true" data-ph="일정">호텔 조식 · 미케비치 산책</div><div class="ed memo" contenteditable="true">10:00~12:30 휴식</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">13:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">호텔 출발 → 영흥사</div><div class="ed memo" contenteditable="true">차 14분·7.3km · 14시 출발은 성당이 촉박</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">13:15</td><td><div class="ed place" contenteditable="true" data-ph="일정">영흥사 · 해수관음상</div><div class="ed memo" contenteditable="true">폐장 17:30</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">14:40</td><td><div class="ed place" contenteditable="true" data-ph="일정">핑크성당 (다낭 대성당)</div><div class="ed memo" contenteditable="true">관람 13:30–16:30 · 정문 아닌 옌바이 후문</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">15:40</td><td><div class="ed place" contenteditable="true" data-ph="일정">한시장 쇼핑</div><div class="ed memo" contenteditable="true">도보 3분 · 19:00 마감</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">17:15</td><td><div class="ed place" contenteditable="true" data-ph="일정">스파필드 마사지 90분</div><div class="ed memo" contenteditable="true">도보 2~3분 · 시그니처 550,000동(팁 포함)</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">19:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">저녁 — 마담란 (한강변)</div><div class="ed memo" contenteditable="true">차 5분 · 21:30 마감 · 예약 가능</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">21:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">용다리 불·물쇼</div><div class="ed memo" contenteditable="true">금·토·일 21:00 · 20:45부터 다리 통제</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">21:20</td><td><div class="ed place" contenteditable="true" data-ph="일정">호텔 복귀</div><div class="ed memo" contenteditable="true">차 12분·3.9km</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+          </tbody>
+        </table>
+        <p class="note ed" contenteditable="true" data-ph="메모">※ 14:00 출발로 미루면 성당 관람이 45분으로 줄고 야경은 생략될 수 있습니다.</p>
+        <button type="button" class="add" data-action="add-row">＋ 일정</button>
+      </section>
+
+      <!-- 1/2 -->
+      <section class="day-col">
+        <h3><span class="tag ed" contenteditable="true">1/2 토</span><span class="ed dsub" contenteditable="true">바나힐 오후 투어 → 마사지</span></h3>
+        <table>
+          <tbody>
+            <tr><td class="ed t" contenteditable="true">08:30</td><td><div class="ed place" contenteditable="true" data-ph="일정">호텔 조식</div><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">12:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">점심 (숙소 근처)</div><div class="ed memo" contenteditable="true">가볍게</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">14:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">호텔 픽업 → 바나힐</div><div class="ed memo" contenteditable="true">투어 포함</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">15:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">케이블카 → 골든브릿지</div><div class="ed memo" contenteditable="true">일몰 17:26 · 정상 13~18℃</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">15:30</td><td><div class="ed place" contenteditable="true" data-ph="일정">골든브릿지 · 프렌치빌리지 · 판타지파크</div><div class="ed memo" contenteditable="true">안개 잦음 · 겉옷 필수</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">19:30</td><td><div class="ed place" contenteditable="true" data-ph="일정">하산 케이블카 → 다낭</div><div class="ed memo" contenteditable="true">하산 편 투어사 확인</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">20:45</td><td><div class="ed place" contenteditable="true" data-ph="일정">마사지 — 바빌론스파</div><div class="ed memo" contenteditable="true">차 5분 · 아로마 90분 $24 + 7%</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">22:30</td><td><div class="ed place" contenteditable="true" data-ph="일정">호텔</div><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+          </tbody>
+        </table>
+        <p class="note ed" contenteditable="true" data-ph="메모">※ 하산 케이블카 시각과 2027년 1월 티켓 조건을 투어사에 확인하세요.</p>
+        <button type="button" class="add" data-action="add-row">＋ 일정</button>
+      </section>
+
+      <!-- 1/3 -->
+      <section class="day-col">
+        <h3><span class="tag ed" contenteditable="true">1/3 일</span><span class="ed dsub" contenteditable="true">체크아웃 · 호이안 투어 · 마사지 · 공항</span></h3>
+        <table>
+          <tbody>
+            <tr><td class="ed t" contenteditable="true">08:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">호텔 조식 · 짐 정리</div><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">12:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">체크아웃</div><div class="ed memo" contenteditable="true">짐 보관·차량 탑재 확인</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">12:30</td><td><div class="ed place" contenteditable="true" data-ph="일정">점심 — 씀모이가든</div><div class="ed memo" contenteditable="true">투어 포함</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">14:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">오행산(마블마운틴) → 바구니배</div><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">16:40</td><td><div class="ed place" contenteditable="true" data-ph="일정">호이안 올드타운 · 소원배</div><div class="ed memo" contenteditable="true">일요일 매우 혼잡</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">20:30</td><td><div class="ed place" contenteditable="true" data-ph="일정">스파필드 도착 — 마사지 90분</div><div class="ed memo" contenteditable="true">마지막 예약 21:00 · 15분 전 도착</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">22:00</td><td><div class="ed place" contenteditable="true" data-ph="일정">스파필드 → 다낭공항</div><div class="ed memo" contenteditable="true">차 11분·3.1km</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">22:20</td><td><div class="ed place" contenteditable="true" data-ph="일정">공항 도착 · 체크인</div><div class="ed memo" contenteditable="true">00:45 출발 2시간 전</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+          </tbody>
+        </table>
+        <p class="note ed" contenteditable="true" data-ph="메모">※ 스파필드 20:30 도착이 마지노선입니다. 늦어지면 60분 코스로 줄이세요.</p>
+        <button type="button" class="add" data-action="add-row">＋ 일정</button>
+      </section>
+
+      <!-- 1/4 -->
+      <section class="day-col">
+        <h3><span class="tag ed" contenteditable="true">1/4 월</span><span class="ed dsub" contenteditable="true">귀국</span></h3>
+        <table>
+          <tbody>
+            <tr><td class="ed t" contenteditable="true">00:45</td><td><div class="ed place" contenteditable="true" data-ph="일정">다낭 출발 (BX776)</div><div class="ed memo" contenteditable="true">1/3 밤 공항에서 탑승</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td class="ed t" contenteditable="true">07:05</td><td><div class="ed place" contenteditable="true" data-ph="일정">김해 도착 · 입국</div><div class="ed memo" contenteditable="true">수하물 찾고 귀가</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+          </tbody>
+        </table>
+        <p class="note ed" contenteditable="true" data-ph="메모">※ 출발 2시간 전 공항 도착 권장.</p>
+        <button type="button" class="add" data-action="add-row">＋ 일정</button>
+      </section>
+
+    </div><!-- /#dayGrid -->
+  </section>
+
+  <!-- ══ 아래쪽: 가로 2열 대시보드 ══ -->
+  <div class="later">
+
+    <!-- 마사지샵 -->
+    <section class="panel">
+      <div class="phead"><h2><span class="ico">💆</span>마사지샵 <span class="sechint">예약되면 체크</span></h2></div>
+      <div class="scroll">
+        <table class="pw">
+          <thead><tr>
+            <th style="width:18%">샵 이름</th>
+            <th style="width:22%">위치</th>
+            <th style="width:30%">예약 시간 · 코스 / 가격</th>
+            <th class="ck" style="width:32px">예약</th>
+            <th>비고</th>
+            <th class="act"></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="ed" contenteditable="true">스파필드 (Spa Field)</div></td>
+              <td><div class="ed memo" contenteditable="true">48 Yên Bái, Hải Châu · 한시장 도보 3분</div></td>
+              <td><div class="ed" contenteditable="true">1/1 17:15 <span class="sm" style="color:#a9b6ba">· 15분 전 도착</span></div><div class="ed memo" contenteditable="true">시그니처 90분 550,000동 · 팁 포함 / 3인 1,650,000동</div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="예약 완료"></td>
+              <td><div class="ed memo" contenteditable="true">09:00–22:30 · 마지막 예약 21:00 · 2층 개별룸</div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true">바빌론스파 (Babylon Spa)</div></td>
+              <td><div class="ed memo" contenteditable="true">30 Hà Bổng, An Hải · 알타라 차 5분</div></td>
+              <td><div class="ed" contenteditable="true">1/2 20:45</div><div class="ed memo" contenteditable="true">아로마 90분 $24 + VAT 7% / 3인 ≈ 2,020,000동</div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="예약 완료"></td>
+              <td><div class="ed memo" contenteditable="true">09:00–23:00 · 마지막 예약 22:30 · 가격 공개</div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true">허니 스파 (Honey Spa)</div></td>
+              <td><div class="ed memo" contenteditable="true">29 Trần Hữu Tước · 알타라 도보 3분</div></td>
+              <td><div class="ed" contenteditable="true">1/2 대안</div><div class="ed memo" contenteditable="true">가격 미공개 · 90분 40~60만 동대</div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="예약 완료"></td>
+              <td><div class="ed memo" contenteditable="true">3인 이용 가능 여부·코스 가격 문의 필요</div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true" data-ph="샵 이름"></div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="위치"></div></td>
+              <td><div class="ed" contenteditable="true" data-ph="예약 시간"></div><div class="ed memo" contenteditable="true" data-ph="코스 / 가격"></div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="예약 완료"></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="비고"></div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="add" data-action="add-row">＋ 샵 추가</button>
+    </section>
+
+    <!-- 맛집 · 카페 -->
+    <section class="panel">
+      <div class="phead"><h2><span class="ico">🍜</span>맛집 · 카페 <span class="sechint">다녀오면 체크</span></h2></div>
+      <div class="scroll">
+        <table class="pw">
+          <thead><tr>
+            <th style="width:18%">가게명</th>
+            <th style="width:26%">대표 메뉴 / 가격</th>
+            <th style="width:22%">위치 · 영업시간</th>
+            <th class="ck" style="width:32px">방문</th>
+            <th>비고</th>
+            <th class="act"></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="ed" contenteditable="true">마담란 (Madame Lân)</div></td>
+              <td><div class="ed memo" contenteditable="true">분보 80,000~105,000동 · 반쎄오 85,000동 · 해산물 볶음밥 150,000동</div></td>
+              <td><div class="ed memo" contenteditable="true">04 Bạch Đằng · 06:30–21:30</div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="방문 완료"></td>
+              <td><div class="ed memo" contenteditable="true">1/1 저녁 · 2층 에어컨룸 · 예약 가능 · 3인 70~90만 동</div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true">목식당 (Hải sản Mộc quán)</div></td>
+              <td><div class="ed memo" contenteditable="true">새우 69,000동/100g · 가리비 80,000동/접시 · 해산물볶음밥 109,000동</div></td>
+              <td><div class="ed memo" contenteditable="true">26 Tô Hiến Thành · 10:30–22:30</div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="방문 완료"></td>
+              <td><div class="ed memo" contenteditable="true">예약 필수 · 한국어 메뉴판 · 3인 80~100만 동</div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true">씀모이가든</div></td>
+              <td><div class="ed memo" contenteditable="true">투어 포함 식사</div></td>
+              <td><div class="ed memo" contenteditable="true">호이안 투어 코스 · 1/3 점심</div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="방문 완료"></td>
+              <td><div class="ed memo" contenteditable="true">투어 일정에 포함</div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true" data-ph="가게명"></div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="대표 메뉴 / 가격"></div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="위치 · 영업시간"></div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="방문 완료"></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="비고"></div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true" data-ph="가게명"></div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="대표 메뉴 / 가격"></div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="위치 · 영업시간"></div></td>
+              <td class="ck"><input type="checkbox" class="chk" aria-label="방문 완료"></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="비고"></div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="add" data-action="add-row">＋ 가게 추가</button>
+    </section>
+
+    <!-- 쇼핑몰 · 쇼핑리스트 -->
+    <section class="panel">
+      <div class="phead"><h2><span class="ico">🛍</span>쇼핑몰 · 시장 <span class="sechint">어디를 언제 갈지</span></h2></div>
+      <div class="scroll">
+        <table class="pw">
+          <thead><tr>
+            <th style="width:26%">쇼핑몰 / 시장</th>
+            <th style="width:26%">위치</th>
+            <th style="width:18%">영업시간</th>
+            <th>비고</th>
+            <th class="act"></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="ed" contenteditable="true">한시장 (Chợ Hàn)</div></td>
+              <td><div class="ed memo" contenteditable="true">Trần Phú, Hải Châu</div></td>
+              <td><div class="ed memo" contenteditable="true">06:00–19:00</div></td>
+              <td><div class="ed memo" contenteditable="true">1/1 15:40~16:55 · 마사지 전에 쇼핑 · 흥정 필수</div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true">호이안 야시장</div></td>
+              <td><div class="ed memo" contenteditable="true">호이안 올드타운</div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="확인 필요"></div></td>
+              <td><div class="ed memo" contenteditable="true">1/3 16:40~ · 일요일 매우 혼잡</div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+            <tr>
+              <td><div class="ed" contenteditable="true" data-ph="쇼핑몰 / 시장"></div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="위치"></div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="영업시간"></div></td>
+              <td><div class="ed memo" contenteditable="true" data-ph="비고"></div></td>
+              <td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="add" data-action="add-row">＋ 장소 추가</button>
+
+      <div class="phead" style="margin-top:12px"><h2><span class="ico">🧾</span>쇼핑리스트 <span class="sechint">산 것은 체크 · 금액 자동 합계</span></h2></div>
+      <div class="scroll">
+        <table class="pw" id="shopTable">
+          <thead><tr>
+            <th style="width:34%">살 물건</th>
+            <th style="width:44px">수량</th>
+            <th style="width:24%">예상 금액(원)</th>
+            <th class="ck" style="width:32px">구매</th>
+            <th>비고</th>
+            <th class="act"></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><div class="ed" contenteditable="true">베트남 커피 (로부스타 원두)</div></td><td><input class="qty" inputmode="numeric" type="text" value="2" aria-label="수량"></td><td><input class="amount" inputmode="numeric" type="text" value="" aria-label="예상 금액"></td><td class="ck"><input type="checkbox" class="chk" aria-label="구매 완료"></td><td><div class="ed memo" contenteditable="true">부모님 선물용</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">캐슈넛 · 마카다미아</div></td><td><input class="qty" inputmode="numeric" type="text" value="2" aria-label="수량"></td><td><input class="amount" inputmode="numeric" type="text" value="" aria-label="예상 금액"></td><td class="ck"><input type="checkbox" class="chk" aria-label="구매 완료"></td><td><div class="ed memo" contenteditable="true">한시장 견과류 코너</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">건망고 · 건과일</div></td><td><input class="qty" inputmode="numeric" type="text" value="1" aria-label="수량"></td><td><input class="amount" inputmode="numeric" type="text" value="" aria-label="예상 금액"></td><td class="ck"><input type="checkbox" class="chk" aria-label="구매 완료"></td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">라이스페이퍼 · 쌀국수 건면</div></td><td><input class="qty" inputmode="numeric" type="text" value="1" aria-label="수량"></td><td><input class="amount" inputmode="numeric" type="text" value="" aria-label="예상 금액"></td><td class="ck"><input type="checkbox" class="chk" aria-label="구매 완료"></td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">커피 필터(핀)</div></td><td><input class="qty" inputmode="numeric" type="text" value="1" aria-label="수량"></td><td><input class="amount" inputmode="numeric" type="text" value="" aria-label="예상 금액"></td><td class="ck"><input type="checkbox" class="chk" aria-label="구매 완료"></td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true" data-ph="살 물건"></div></td><td><input class="qty" inputmode="numeric" type="text" value="" aria-label="수량"></td><td><input class="amount" inputmode="numeric" type="text" value="" aria-label="예상 금액"></td><td class="ck"><input type="checkbox" class="chk" aria-label="구매 완료"></td><td><div class="ed memo" contenteditable="true" data-ph="비고"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td class="lbl">예상 합계</td><td></td><td class="lbl" id="shopTotal" style="text-align:right">0 원</td><td></td><td></td><td></td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <button type="button" class="add" data-action="add-row">＋ 물건 추가</button>
+    </section>
+
+    <!-- 현지 경비 상세 -->
+    <section class="panel">
+      <div class="phead"><h2><span class="ico">💰</span>현지 경비 상세 <span class="sechint">항공·숙소·투어 제외 · 자동 합계</span></h2></div>
+      <div class="scroll">
+        <table class="pw" id="costTable">
+          <thead><tr>
+            <th style="width:40%">항목</th>
+            <th style="width:26%">금액(원)</th>
+            <th>메모</th>
+            <th class="act"></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><div class="ed" contenteditable="true">공항 픽업 (12/31 심야)</div></td><td><input class="amount" inputmode="numeric" type="text" value="9,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true">15~20만 동 · 짐 많으면 7인승</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">1/1 시내 차량 (약 22km)</div></td><td><input class="amount" inputmode="numeric" type="text" value="16,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true">27~36만 동</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">1/3 스파필드 → 공항</div></td><td><input class="amount" inputmode="numeric" type="text" value="3,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true">3.1km · 5~7만 동</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">1/1 저녁 (마담란)</div></td><td><input class="amount" inputmode="numeric" type="text" value="41,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true">70~90만 동 · 3인</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">식비 (점심·카페·생수)</div></td><td><input class="amount" inputmode="numeric" type="text" value="60,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true">1/1~1/3</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">마사지 1/1 (스파필드 90분 ×3)</div></td><td><input class="amount" inputmode="numeric" type="text" value="85,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true">팁 포함 1,650,000동</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">마사지 1/2 (바빌론 90분 ×3)</div></td><td><input class="amount" inputmode="numeric" type="text" value="104,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true">VAT 포함 ≈ 2,020,000동</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">유심 · eSIM (3개)</div></td><td><input class="amount" inputmode="numeric" type="text" value="12,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">한시장 쇼핑 · 기념품</div></td><td><input class="amount" inputmode="numeric" type="text" value="39,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">예비비</div></td><td><input class="amount" inputmode="numeric" type="text" value="21,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">팁 (가이드·기사·객실)</div></td><td><input class="amount" inputmode="numeric" type="text" value="12,000" aria-label="금액"></td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td class="lbl">합계 (3인)</td><td class="lbl" id="costTotal" style="text-align:right">0 원</td><td colspan="2" class="lbl" style="font-weight:400;color:#a2adaf;font-size:10px">≈ 41만 원 기준 · 100동 = 5.17원</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <button type="button" class="add" data-action="add-row">＋ 항목 추가</button>
+    </section>
+
+    <!-- 총경비 예산 -->
+    <section class="panel">
+      <div class="phead"><h2><span class="ico">📊</span>총경비 예산 <span class="sechint">항공·숙소·투어 포함 · 차액 자동</span></h2></div>
+      <div class="scroll">
+        <table class="pw2" id="budgetTable">
+          <thead><tr>
+            <th style="width:11%">구분</th>
+            <th style="width:28%">항목</th>
+            <th style="width:14%">예산(원)</th>
+            <th style="width:14%">실지출(원)</th>
+            <th style="width:12%">차액</th>
+            <th>비고</th>
+            <th class="act"></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><div class="ed" contenteditable="true">항공</div></td><td><div class="ed" contenteditable="true">에어부산 3인 왕복</div></td><td><input class="budget" inputmode="numeric" type="text" value="" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true">BX775 / BX776 · 비공개</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">숙소</div></td><td><div class="ed" contenteditable="true">알타라 스위트 3박</div></td><td><input class="budget" inputmode="numeric" type="text" value="" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true">조식 포함 여부 확인</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">투어</div></td><td><div class="ed" contenteditable="true">바나힐 · 호이안</div></td><td><input class="budget" inputmode="numeric" type="text" value="" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true">2건 · 3인</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">교통</div></td><td><div class="ed" contenteditable="true">공항 픽업 · 그랩</div></td><td><input class="budget" inputmode="numeric" type="text" value="28,000" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true">심야 픽업 포함</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">식비</div></td><td><div class="ed" contenteditable="true">전 일정 식사 · 카페</div></td><td><input class="budget" inputmode="numeric" type="text" value="125,000" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true">1/1~1/3</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">마사지</div></td><td><div class="ed" contenteditable="true">스파필드 · 바빌론</div></td><td><input class="budget" inputmode="numeric" type="text" value="189,000" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true">90분 × 3인 × 2회</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">쇼핑</div></td><td><div class="ed" contenteditable="true">기념품 · 선물</div></td><td><input class="budget" inputmode="numeric" type="text" value="39,000" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true">쇼핑리스트 참고</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">유심</div></td><td><div class="ed" contenteditable="true">유심 · eSIM 3개</div></td><td><input class="budget" inputmode="numeric" type="text" value="12,000" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true">기타</div></td><td><div class="ed" contenteditable="true">예비비 · 팁</div></td><td><input class="budget" inputmode="numeric" type="text" value="33,000" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+            <tr><td><div class="ed" contenteditable="true" data-ph="구분"></div></td><td><div class="ed" contenteditable="true" data-ph="항목"></div></td><td><input class="budget" inputmode="numeric" type="text" value="" aria-label="예산"></td><td><input class="actual" inputmode="numeric" type="text" value="" aria-label="실지출"></td><td class="diff">—</td><td><div class="ed memo" contenteditable="true" data-ph="비고"></div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td class="lbl">합계</td><td></td><td class="lbl" id="budgetTotalBudget" style="text-align:right">0 원</td><td class="lbl" id="budgetTotalActual" style="text-align:right">0 원</td><td class="lbl" id="budgetTotalDiff" style="text-align:right;font-size:10.5px">—</td><td colspan="2" class="lbl" style="font-weight:400;color:#a2adaf;font-size:10px">항공·숙소·투어 예산을 넣으면 총액이 나옵니다</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <button type="button" class="add" data-action="add-row">＋ 항목 추가</button>
+    </section>
+
+    <!-- 준비물 -->
+    <section class="panel">
+      <div class="phead"><h2><span class="ico">✅</span>준비물 체크리스트 <span class="sechint">챙기면 체크</span></h2></div>
+      <div class="chk-grid">
+
+        <div class="chk-group">
+          <h3 class="ed" contenteditable="true">서류 · 필수</h3>
+          <ul class="chk-list">
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">여권 (유효기간 6개월 이상 남았는지 확인)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">항공권 — 예약번호 비공개 (3인)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">숙소 바우처 · 조식 포함 여부</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">공항 픽업 요청 확인 (심야 도착)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">여행자 보험 증서</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">현찰 200~300만 동 + 카드</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">유심 · eSIM</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+          </ul>
+          <button type="button" class="add" data-action="add-chk">＋ 항목</button>
+        </div>
+
+        <div class="chk-group">
+          <h3 class="ed" contenteditable="true">의류 · 신발</h3>
+          <ul class="chk-list">
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">반팔 · 얇은 긴팔 (낮 25℃ / 아침저녁 19℃)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">얇은 패딩 · 바람막이 (바나힐 정상 13~18℃)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">긴바지 · 편한 운동화</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">수영복 (호텔 수영장)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">모자 · 선글라스 · 목도리</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+          </ul>
+          <button type="button" class="add" data-action="add-chk">＋ 항목</button>
+        </div>
+
+        <div class="chk-group">
+          <h3 class="ed" contenteditable="true">세면 · 상비약</h3>
+          <ul class="chk-list">
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">선크림 · 모기 기피제</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">부모님 상비약 (혈압·당뇨 등 평소 약)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">소화제 · 지사제 · 해열제</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">밴드 · 연고 · 물티슈</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+          </ul>
+          <button type="button" class="add" data-action="add-chk">＋ 항목</button>
+        </div>
+
+        <div class="chk-group">
+          <h3 class="ed" contenteditable="true">전자 · 기타</h3>
+          <ul class="chk-list">
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">보조배터리 (기내 반입, 위탁 불가)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">충전기 · 멀티어댑터 (220V, A/C형)</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">접이식 우산 · 젖어도 되는 신발</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+            <li><input type="checkbox" class="chk" aria-label="준비"><span class="ed" contenteditable="true">지퍼백 · 목베개</span><button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button></li>
+          </ul>
+          <button type="button" class="add" data-action="add-chk">＋ 항목</button>
+        </div>
+
+      </div>
+    </section>
+
+  </div><!-- /.later -->
+
+  <footer class="page">
+    <div class="ed" contenteditable="true" data-ph="메모">※ 영업시간·이동 시간: 2026-11-28 조사 기준(구글 지도·각 업체 공식 안내). 변동될 수 있으니 출발 전 한 번 더 확인하세요.</div>
+    <div>칸을 눌러 바로 고치세요 · 입력 내용은 이 브라우저에 자동 저장 · 미리보기 앱이 아니라 Safari·Chrome으로 열어 주세요 · 아이폰은 Numbers로 여는 CSV 양식이 편합니다</div>
+  </footer>
+
+</div><!-- /#app -->
+</div><!-- /.wrap -->
+
+<!-- ══ 안내 토스트 ══ -->
+<div class="tip" id="tip" role="status">
+  <b>일정을 꾹~ 누른 채로 끌면 순서가 바뀝니다</b>
+  PC는 마우스로, 모바일은 손가락으로 · 다른 날 칸으로도 옮길 수 있어요.
+  글자 크기·색은 칸을 누른 뒤 위쪽 막대에서 바꿉니다.
+  <button type="button" class="tip-x" id="tipClose" aria-label="안내 닫기">✕</button>
+</div>
+
+<!-- ══ 사용법 ══ -->
+<div class="help-mask" id="helpMask">
+  <div class="help-box" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h3 id="helpTitle">✈️ 사용법</h3>
+    <ol>
+      <li><b>일정 순서 바꾸기</b> — 일정 한 줄을 <b>0.3초쯤 꾹 누른 채로</b> 위아래로 끌면 순서가 바뀝니다.
+        PC는 마우스 왼쪽 버튼으로 꾹 누르고, 모바일은 손가락으로 꾹 누르면 됩니다.
+        손잡이 <b>⠿</b>(줄 오른쪽 위)를 잡고 바로 끌 수도 있어요.
+        다른 날짜 칸 위로 끌어다 놓으면 <b>날짜 이동</b>도 됩니다.
+        (모바일은 <b>↔ 다섯 날 한 번에</b>로 보면 날짜 간 이동이 쉬워요.)</li>
+      <li><b>글자 크기</b> — 칸을 누르면 위쪽에 막대가 나타납니다. <b>가− / 가＋</b>로 크기를 바꾸고
+        <b>기본</b>을 누르면 원래 크기로 돌아갑니다.</li>
+      <li><b>글자 색</b> — 색 동그라미를 누르면 그 칸의 글자색이 바뀝니다.
+        <span class="k">◯</span>는 기본색, 무지개 동그라미는 <b>직접 색 고르기</b>입니다.</li>
+      <li><b>일부만 바꾸기</b> — 글자를 드래그해서 선택한 뒤 크기·색을 누르면 <b>선택한 부분만</b> 바뀝니다.</li>
+      <li>바뀐 내용과 순서·글자 모양은 <b>이 브라우저에 자동 저장</b>됩니다. 인쇄·PDF에는 손잡이와 막대가 나오지 않습니다.</li>
+    </ol>
+    <button type="button" class="help-ok" id="helpOk">알겠어요</button>
+  </div>
+</div>
+<div class="sr-only" id="liveMsg" aria-live="polite"></div>
+
+
+<script>
+/* 아주 오래된 WebView(iOS 9 이하·일부 인앱 브라우저) 대비 — matches / closest 폴리필 */
+(function(){
+  if(!Element.prototype.matches){
+    Element.prototype.matches = Element.prototype.webkitMatchesSelector ||
+      Element.prototype.msMatchesSelector || function(sel){
+        var nodes = (this.document || this.ownerDocument).querySelectorAll(sel), i = nodes.length;
+        while(--i >= 0 && nodes[i] !== this){ }
+        return i > -1;
+      };
+  }
+  if(!Element.prototype.closest){
+    Element.prototype.closest = function(sel){
+      var el = this;
+      while(el && el.nodeType === 1){ if(el.matches(sel)) return el; el = el.parentElement || el.parentNode; }
+      return null;
+    };
+  }
+})();
+(function(){
+  'use strict';
+  var KEY = 'danang-plan-grid-v3';   /* 레이아웃이 바뀌어 저장 키를 새로 씀 (예전 세로형 저장분과 충돌 방지) */
+  var app = document.getElementById('app');
+  var statusEl = document.getElementById('status');
+  var grid = document.getElementById('dayGrid');
+  var tabs = document.getElementById('dayTabs');
+  var viewBtn = document.getElementById('viewBtn');
+  var storageOK = true;
+  var resetting = false;
+  try { localStorage.setItem('__p_test__','1'); localStorage.removeItem('__p_test__'); }
+  catch(e){ storageOK = false; }
+
+  /* ── 숫자 유틸 ── */
+  function parseAmt(v){
+    var d = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    if(!d) return 0;
+    var n = parseInt(d, 10);
+    return isNaN(n) ? 0 : n;
+  }
+  function comma(n){ return Number(n).toLocaleString('ko-KR'); }
+  function setText(id, txt){ var el = document.getElementById(id); if(el) el.textContent = txt; }
+
+  /* ── 합계 계산 ── */
+  function recalcCost(){
+    var t = document.getElementById('costTable');
+    if(!t) return;
+    var sum = 0;
+    Array.prototype.forEach.call(t.querySelectorAll('tbody input.amount'), function(i){ sum += parseAmt(i.value); });
+    setText('costTotal', comma(sum) + ' 원');
+  }
+  function recalcShop(){
+    var t = document.getElementById('shopTable');
+    if(!t) return;
+    var sum = 0;
+    Array.prototype.forEach.call(t.querySelectorAll('tbody input.amount'), function(i){ sum += parseAmt(i.value); });
+    setText('shopTotal', comma(sum) + ' 원');
+  }
+  function recalcBudget(){
+    var t = document.getElementById('budgetTable');
+    if(!t) return;
+    var tb = 0, ta = 0;
+    Array.prototype.forEach.call(t.querySelectorAll('tbody tr'), function(tr){
+      var bi = tr.querySelector('input.budget');
+      var ai = tr.querySelector('input.actual');
+      var bv = bi ? parseAmt(bi.value) : 0;
+      var av = ai ? parseAmt(ai.value) : 0;
+      tb += bv; ta += av;
+      var d = tr.querySelector('.diff');
+      if(d){
+        if(bv === 0 && av === 0){ d.textContent = '—'; d.className = 'diff'; }
+        else if(av === 0){ d.textContent = '예정'; d.className = 'diff'; }
+        else {
+          var diff = bv - av;
+          d.textContent = (diff < 0 ? '-' : '') + comma(Math.abs(diff));
+          d.className = 'diff' + (diff < 0 ? ' over' : '');
+        }
+      }
+    });
+    setText('budgetTotalBudget', comma(tb) + ' 원');
+    setText('budgetTotalActual', comma(ta) + ' 원');
+    var rem = tb - ta, txt;
+    if(tb === 0 && ta === 0){ txt = '—'; }
+    else if(ta === 0){ txt = '남은 예산 ' + comma(rem) + ' 원'; }
+    else { txt = (rem < 0 ? '초과 ' : '남음 ') + comma(Math.abs(rem)) + ' 원'; }
+    setText('budgetTotalDiff', txt);
+  }
+  function recalcAll(){ recalcCost(); recalcShop(); recalcBudget(); }
+
+  /* ── 일자 탭 / 가로 보기 ── */
+  function dayCols(){ return grid ? grid.querySelectorAll('.day-col') : []; }
+  /* classList.toggle 의 두 번째 인자(force)는 아주 옛 브라우저에 버그가 있어 직접 add/remove 한다 */
+  function setCls(el, name, on){
+    if(!el || !el.classList) return;
+    if(on) el.classList.add(name); else el.classList.remove(name);
+  }
+  function setDay(i){
+    var cs = dayCols();
+    for(var k = 0; k < cs.length; k++){ setCls(cs[k], 'is-active', k === i); }
+    if(tabs){
+      var bs = tabs.querySelectorAll('[data-day-tab]');
+      for(var j = 0; j < bs.length; j++){
+        setCls(bs[j], 'on', Number(bs[j].getAttribute('data-day-tab')) === i);
+      }
+    }
+  }
+  function syncView(){
+    if(!viewBtn || !grid) return;
+    viewBtn.textContent = grid.classList.contains('all-view') ? '📄 날짜별 탭' : '↔ 다섯 날 한 번에';
+  }
+
+  /* ── 저장 / 복원 ── */
+  function snapshot(){
+    Array.prototype.forEach.call(app.querySelectorAll('input[type=checkbox]'), function(cb){
+      if(cb.checked) cb.setAttribute('checked',''); else cb.removeAttribute('checked');
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('input'), function(i){
+      if(i.type !== 'checkbox') i.setAttribute('value', i.value);
+    });
+    return app.innerHTML;
+  }
+  function timeStr(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function setStatus(msg){ if(statusEl) statusEl.textContent = msg; }
+
+  var saveTimer = null;
+  function persist(){
+    if(!storageOK){ setStatus('자동 저장 불가 · 인쇄/PDF로 보관'); return; }
+    try {
+      localStorage.setItem(KEY, snapshot());
+      setStatus('자동 저장됨 · ' + timeStr());
+    } catch(e){
+      setStatus('저장 실패 · 인쇄/PDF로 보관');
+    }
+  }
+  function save(now){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+    if(now){ persist(); return; }
+    saveTimer = setTimeout(persist, 600);
+  }
+
+  var restored = false;
+  if(storageOK){
+    try {
+      var saved = localStorage.getItem(KEY);
+      if(saved){ app.innerHTML = saved; restored = true; }
+    } catch(e){ restored = false; }
+  }
+  /* 복원 후에는 새로 만들어진 노드를 다시 잡는다 */
+  grid = document.getElementById('dayGrid');
+  tabs = document.getElementById('dayTabs');
+  viewBtn = document.getElementById('viewBtn');
+  syncView();
+  if(grid && !grid.querySelector('.day-col.is-active')) setDay(0);
+  /* 여기까지 예외 없이 왔다는 것 = JS 가 정상 동작한다.
+     이때만 '모바일 하루씩 탭 보기'와 편집 UI 를 켠다(html.js-ready).
+     카톡 파일뷰어·아이폰 파일 앱 QuickLook 처럼 JS 가 막힌 곳에서는 이 줄이 실행되지 않아
+     CSS 기본값대로 다섯 날 일정이 모두 그대로 보인다. */
+  document.documentElement.classList.add('js-ready');
+  recalcAll();
+  if(!storageOK) setStatus('자동 저장 불가 · 인쇄/PDF로 보관');
+  else if(restored) setStatus('불러옴 · ' + timeStr());
+  else setStatus('자동 저장 켜짐');
+
+  /* ── 행/항목 조작 ── */
+  function clearRow(tr){
+    Array.prototype.forEach.call(tr.querySelectorAll('.ed'), function(c){ c.innerHTML = ''; });
+    Array.prototype.forEach.call(tr.querySelectorAll('.diff'), function(c){ c.textContent = '—'; c.className = 'diff'; });
+    Array.prototype.forEach.call(tr.querySelectorAll('input'), function(i){
+      if(i.type === 'checkbox') i.checked = false; else i.value = '';
+    });
+  }
+  function addRow(btn){
+    var sec = btn.closest('section');
+    if(!sec) return;
+    var body = null;
+    var tables = sec.querySelectorAll('table');
+    for(var k = 0; k < tables.length; k++){
+      /* 버튼 바로 위에 있는 표를 쓴다 */
+      if(tables[k].compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING){ body = tables[k].querySelector('tbody'); }
+    }
+    if(!body){ var tb = sec.querySelector('table tbody'); body = tb; }
+    if(!body) return;
+    var last = body.querySelector('tr');
+    if(!last) return;
+    var tmp = document.createElement('tbody');
+    tmp.innerHTML = last.outerHTML;
+    var tr = tmp.rows[0];
+    if(!tr) return;
+    clearRow(tr);
+    body.appendChild(tr);
+    var first = tr.querySelector('.ed');
+    if(first){ first.focus(); }
+    recalcAll();
+    save(false);
+  }
+  function delRow(btn){
+    var tr = btn.closest('tr');
+    if(!tr) return;
+    var body = tr.parentNode;
+    if(body && body.querySelectorAll('tr').length > 1){ tr.parentNode.removeChild(tr); }
+    else { clearRow(tr); }
+    recalcAll();
+    save(false);
+  }
+  function addChk(btn){
+    var group = btn.closest('.chk-group');
+    if(!group) return;
+    var ul = group.querySelector('ul.chk-list');
+    if(!ul) return;
+    var li = document.createElement('li');
+    li.innerHTML = '<input type="checkbox" class="chk" aria-label="준비">' +
+                   '<span class="ed" contenteditable="true" data-ph="준비물"></span>' +
+                   '<button type="button" class="del" data-action="del-li" aria-label="항목 삭제">✕</button>';
+    ul.appendChild(li);
+    var ed = li.querySelector('.ed');
+    if(ed) ed.focus();
+    save(false);
+  }
+  function delLi(btn){
+    var li = btn.closest('li');
+    if(!li) return;
+    var ul = li.parentNode;
+    if(ul && ul.querySelectorAll('li').length > 1){ ul.removeChild(li); }
+    else {
+      var ed = li.querySelector('.ed'); if(ed) ed.innerHTML = '';
+      var cb = li.querySelector('input[type=checkbox]'); if(cb) cb.checked = false;
+    }
+    save(false);
+  }
+
+  /* ── 이벤트 ── */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+
+    var tab = t.closest('[data-day-tab]');
+    if(tab){
+      e.preventDefault();
+      if(grid){
+        grid.classList.remove('all-view');
+        syncView();
+        setDay(Number(tab.getAttribute('data-day-tab')));
+        var active = grid.querySelector('.day-col.is-active');
+        if(active && active.scrollIntoView) active.scrollIntoView({block:'nearest'});
+      }
+      save(false);
+      return;
+    }
+
+    var btn = t.closest('[data-action]');
+    if(!btn) return;
+    var act = btn.getAttribute('data-action');
+    if(act === 'add-row'){ e.preventDefault(); addRow(btn); }
+    else if(act === 'del-row'){ e.preventDefault(); delRow(btn); }
+    else if(act === 'add-chk'){ e.preventDefault(); addChk(btn); }
+    else if(act === 'del-li'){ e.preventDefault(); delLi(btn); }
+    else if(act === 'toggle-view'){
+      e.preventDefault();
+      if(grid){ grid.classList.toggle('all-view'); syncView(); }
+      save(false);
+    }
+    else if(act === 'save'){ e.preventDefault(); save(true); }
+    else if(act === 'print'){ e.preventDefault(); save(true); window.print(); }
+    else if(act === 'reset'){
+      e.preventDefault();
+      var ok = window.confirm('작성한 내용을 모두 지우고 처음 상태로 되돌릴까요?\n이 작업은 되돌릴 수 없습니다.');
+      if(!ok) return;
+      resetting = true;
+      try { localStorage.removeItem(KEY); } catch(err){}
+      window.location.reload();
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if(t.classList && (t.classList.contains('amount'))) { recalcCost(); recalcShop(); }
+    if(t.classList && (t.classList.contains('budget') || t.classList.contains('actual'))) recalcBudget();
+    save(false);
+  });
+
+  document.addEventListener('change', function(e){ save(false); });
+
+  document.addEventListener('blur', function(e){
+    var t = e.target;
+    if(!t || !t.classList) return;
+    if(t.classList.contains('amount') || t.classList.contains('budget') || t.classList.contains('actual')){
+      var n = parseAmt(t.value);
+      t.value = n ? comma(n) : '';
+      t.setAttribute('value', t.value);
+      recalcAll();
+    }
+    if(t.classList.contains('qty')){
+      var q = parseAmt(t.value);
+      t.value = q ? String(q) : '';
+      t.setAttribute('value', t.value);
+    }
+    if(t.isContentEditable){
+      if(t.textContent.trim() === '' && !t.querySelector('img')) t.innerHTML = '';
+      save(false);
+    }
+  }, true);
+
+  /* 저장 안 된 마지막 입력 보호 */
+  function flush(){
+    if(!storageOK || resetting) return;
+    try { localStorage.setItem(KEY, snapshot()); } catch(e){}
+  }
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('beforeunload', flush);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); });
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-01 추가 기능
+   ① 순서 이동 : 마우스/손가락으로 '꾹 눌러서(0.26초)' 끌면 일정 순서가 바뀜
+                 (같은 목록 안 이동 + 다른 날짜 칸으로 이동, ⠿ 손잡이 지원)
+   ② 글자 편집 : 칸을 누르면 위쪽 막대에서 크기(가−/가＋)와 색을 바꿈
+                 (글자를 선택하면 선택한 부분만 바뀜)
+   두 기능 모두 기존 저장(localStorage)에 그대로 반영됩니다.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+
+  var app = document.getElementById('app');
+  if(!app) return;
+  var statusEl = document.getElementById('status');
+  var liveEl   = document.getElementById('liveMsg');
+
+  /* 저장분을 되살릴 때 남아 있는 편집 표시 정리 */
+  (function(){
+    var a = document.querySelectorAll('.ed-active');
+    for(var i = 0; i < a.length; i++) a[i].classList.remove('ed-active');
+  })();
+
+  var PRESS_MS = 260;   /* 꾹 누르는 시간 */
+  var TOL      = 8;     /* 이만큼 움직이면 '누르기'가 아니라 스크롤로 봄 */
+
+  var gidSeq = 0;
+  function gid(el){ if(!el.__dgid) el.__dgid = 'g' + (++gidSeq); return el.__dgid; }
+  function saveNow(){ try { document.dispatchEvent(new Event('input')); } catch(e){} }
+  function setStatus(m){ if(statusEl) statusEl.textContent = m; }
+  function say(m){ if(liveEl){ liveEl.textContent = ''; setTimeout(function(){ liveEl.textContent = m; }, 40); } }
+
+  /* ── 목록 식별 ─────────────────────────────────────────────────── */
+  function draggableRow(node){
+    var el = node;
+    while(el && el.nodeType === 1 && el !== document.body){
+      var tag = el.tagName;
+      if(tag === 'TR'){ return el.closest('thead') ? null : el; }
+      if(tag === 'LI' && el.closest('ul.chk-list')) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function rowOf(node){
+    var el = node;
+    while(el && el.nodeType === 1 && el !== document.body){
+      if(el.tagName === 'TR' || el.tagName === 'LI') return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function tableGroup(table){
+    if(!table) return null;
+    return table.closest('.day-col') ? 'day' : 'tbl:' + gid(table);
+  }
+  function groupOf(node){
+    if(!node) return null;
+    if(node.tagName === 'LI'){
+      var ul = node.parentElement;
+      return (ul && ul.classList.contains('chk-list')) ? 'ul:' + gid(ul) : null;
+    }
+    if(node.tagName === 'TR'){
+      var table = node.closest('table');
+      return tableGroup(table);
+    }
+    return null;
+  }
+
+  /* ── ⠿ 손잡이 붙이기 ───────────────────────────────────────────── */
+  function addGrips(root){
+    var rows = (root || app).querySelectorAll('tbody > tr');
+    for(var i = 0; i < rows.length; i++){
+      var tr = rows[i];
+      if(tr.querySelector('.grip')) continue;
+      var cell = tr.querySelector('td.act');
+      if(!cell) continue;
+      var g = document.createElement('button');
+      g.type = 'button';
+      g.className = 'grip';
+      g.title = '꾹 눌러 끌면 순서가 바뀝니다';
+      g.setAttribute('aria-label', '순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동');
+      g.innerHTML = '<i></i><i></i><i></i>';
+      cell.insertBefore(g, cell.firstChild);
+    }
+  }
+  addGrips(app);
+
+  /* ══════════════════════════════════════════════════════════════
+     ① 순서 이동 (Pointer Events)
+     ══════════════════════════════════════════════════════════════ */
+  var dg = {
+    armed:null, timer:null, active:false, src:null, ghost:null,
+    pid:null, startX:0, startY:0, curX:0, curY:0, dx:0, dy:0,
+    group:null, moved:false, raf:0, origParent:null, origNext:null,
+    pressEd:false, holdReady:false
+  };
+
+  function stopScroll(e){ if(dg.active) e.preventDefault(); }
+  function stopSelect(e){ if(dg.active) e.preventDefault(); }
+
+  function buildGhost(row, rect){
+    var wrap = document.createElement('div');
+    wrap.className = 'drag-ghost';
+    wrap.style.left = rect.left + 'px';
+    wrap.style.top = rect.top + 'px';
+    wrap.style.width = rect.width + 'px';
+    if(row.tagName === 'TR'){
+      var table = row.closest('table');
+      var t = table.cloneNode(false);
+      if(table.tHead) t.appendChild(table.tHead.cloneNode(true));
+      var tb = document.createElement('tbody');
+      tb.appendChild(row.cloneNode(true));
+      t.appendChild(tb);
+      wrap.appendChild(t);
+    } else {
+      var ul = row.parentElement.cloneNode(false);
+      ul.appendChild(row.cloneNode(true));
+      wrap.appendChild(ul);
+    }
+    document.body.appendChild(wrap);
+    return wrap;
+  }
+
+  function startDrag(){
+    var row = dg.armed;
+    if(!row || !document.contains(row)){ cancelArm(); return; }
+    var g = groupOf(row);
+    if(!g){ cancelArm(); return; }
+
+    clearArmTimer();
+    dg.group = g;
+    dg.src = row;
+    dg.active = true;
+    dg.moved = false;
+    dg.origParent = row.parentNode;
+    dg.origNext = row.nextSibling;
+
+    var ae = document.activeElement;
+    if(ae && ae !== document.body && typeof ae.blur === 'function'){ try{ ae.blur(); }catch(e){} }
+    try{ var s = window.getSelection(); if(s) s.removeAllRanges(); }catch(e){}
+
+    var rect = row.getBoundingClientRect();
+    dg.dx = dg.curX; dg.dy = dg.curY;
+    dg.ghost = buildGhost(row, rect);
+    row.classList.add('drag-src');
+    document.body.classList.add('is-dragging');
+    document.addEventListener('touchmove', stopScroll, {passive:false});
+    document.addEventListener('selectstart', stopSelect, true);
+    if(navigator.vibrate){ try{ navigator.vibrate(16); }catch(e){} }
+    setStatus('끌어서 옮기세요 · 놓으면 저장됩니다');
+    dg.raf = requestAnimationFrame(tick);
+  }
+
+  function tick(){
+    if(!dg.active) return;
+    var y = dg.curY, x = dg.curX, vh = window.innerHeight, M = 76;
+    if(y < M) window.scrollBy(0, -Math.max(2, Math.round((M - y) / 4)));
+    else if(y > vh - M) window.scrollBy(0, Math.max(2, Math.round((y - (vh - M)) / 4)));
+    var el = document.elementFromPoint(x, y);
+    var sc = (el && el.closest) ? el.closest('.scroll, .all-view') : null;
+    if(sc){
+      var r = sc.getBoundingClientRect(), E = 44;
+      if(x < r.left + E) sc.scrollLeft -= Math.max(2, Math.round((r.left + E - x) / 4));
+      else if(x > r.right - E) sc.scrollLeft += Math.max(2, Math.round((x - (r.right - E)) / 4));
+    }
+    dg.raf = requestAnimationFrame(tick);
+  }
+
+  /* 표(행) 바깥으로 끌려 나갔을 때: 위쪽이면 맨 앞, 아래쪽이면 맨 뒤 */
+  function tableFallback(table, y){
+    var tb = table.tBodies[0];
+    if(!tb) return null;
+    var first = tb.rows[0];
+    if(first && y < first.getBoundingClientRect().top) return {container: tb, before: first};
+    return {container: tb, before: null};
+  }
+
+  function findDrop(x, y){
+    var el = document.elementFromPoint(x, y);
+    if(!el) return null;
+    var row = rowOf(el);
+    if(row){
+      if(row === dg.src) return null;
+      if(groupOf(row) !== dg.group) return null;
+      var r = row.getBoundingClientRect();
+      var before = (y < r.top + r.height / 2) ? row : row.nextSibling;
+      return {container: row.parentNode, before: before};
+    }
+    if(dg.src.tagName === 'TR'){
+      var table = (el.closest) ? el.closest('table') : null;
+      if(table && tableGroup(table) === dg.group) return tableFallback(table, y);
+      if(dg.group === 'day'){
+        var col = (el.closest) ? el.closest('.day-col') : null;
+        if(col){
+          var t2 = col.querySelector('table');
+          if(t2) return tableFallback(t2, y);
+        }
+      }
+    } else {
+      var ul = (el.closest) ? el.closest('ul.chk-list') : null;
+      if(ul && ('ul:' + gid(ul)) === dg.group) return {container: ul, before: null};
+      var grp = (el.closest) ? el.closest('.chk-group') : null;
+      if(grp){
+        var u2 = grp.querySelector('ul.chk-list');
+        if(u2 && ('ul:' + gid(u2)) === dg.group) return {container: u2, before: null};
+      }
+    }
+    return null;
+  }
+
+  function endDrag(restore){
+    if(dg.raf){ cancelAnimationFrame(dg.raf); dg.raf = 0; }
+    document.removeEventListener('touchmove', stopScroll, {passive:false});
+    document.removeEventListener('selectstart', stopSelect, true);
+    clearArmTimer();
+    if(!dg.active){ dg.armed = null; return; }
+
+    var row = dg.src, moved = dg.moved;
+    if(restore && dg.origParent && document.contains(dg.origParent)){
+      dg.origParent.insertBefore(row, dg.origNext || null);
+    }
+    if(dg.ghost && dg.ghost.parentNode) dg.ghost.parentNode.removeChild(dg.ghost);
+    dg.ghost = null;
+    if(row && row.classList) row.classList.remove('drag-src');
+    document.body.classList.remove('is-dragging');
+
+    dg.active = false; dg.src = null; dg.group = null; dg.moved = false;
+    dg.armed = null; dg.origParent = null; dg.origNext = null;
+    dg.holdReady = false; dg.pressEd = false;
+
+    if(restore){ setStatus('되돌렸어요'); }
+    else if(moved){
+      row.classList.add('just-moved');
+      var r0 = row;
+      setTimeout(function(){ r0.classList.remove('just-moved'); }, 1200);
+      saveNow();
+      setStatus('순서를 바꿨어요 ✓');
+      say('순서를 바꿨습니다. 저장했습니다.');
+    }
+  }
+
+  function clearArmTimer(){ if(dg.timer){ clearTimeout(dg.timer); dg.timer = null; } }
+  function cancelArm(){ clearArmTimer(); dg.holdReady = false; if(!dg.active) dg.armed = null; }
+
+  document.addEventListener('pointerdown', function(e){
+    if(dg.active) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('input, textarea, select')) return;
+    var grip = t.closest('.grip');
+    if(!grip && t.closest('button')) return;
+
+    var row = draggableRow(grip || t);
+    if(!row) return;
+
+    /* 글자를 선택해 둔 상태에서 누른 거라면 선택 조작이므로 끌기를 시작하지 않는다 */
+    if(!grip){
+      try{
+        var sel0 = window.getSelection();
+        if(sel0 && sel0.rangeCount && !sel0.isCollapsed){
+          var ancEd = sel0.anchorNode ? edFrom(sel0.anchorNode) : null;
+          if(ancEd && row.contains(ancEd)) return;
+        }
+      }catch(err){}
+    }
+
+    cancelArm();
+    dg.armed = row;
+    dg.pid = e.pointerId;
+    dg.startX = dg.curX = e.clientX;
+    dg.startY = dg.curY = e.clientY;
+
+    if(grip){ startDrag(); return; }
+    dg.pressEd = !!(t.closest('.ed'));
+    dg.holdReady = false;
+    dg.timer = setTimeout(function(){
+      dg.timer = null;
+      if(!dg.armed) return;
+      /* 글자를 고치는 칸에서는 꾹 누른 것만으로는 끌기를 시작하지 않는다.
+         (탭·길게 눌러 커서 놓기·선택이 그대로 되도록) 실제로 움직이면 그때 시작. */
+      if(dg.pressEd){ dg.holdReady = true; return; }
+      startDrag();
+    }, PRESS_MS);
+  }, true);
+
+  document.addEventListener('pointermove', function(e){
+    if(dg.active){
+      if(dg.pid !== null && e.pointerId !== dg.pid) return;
+      dg.curX = e.clientX; dg.curY = e.clientY;
+      if(dg.ghost){
+        var tx = dg.curX - dg.dx, ty = dg.curY - dg.dy;
+        dg.ghost.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(1.015)';
+      }
+      var drop = findDrop(dg.curX, dg.curY);
+      if(drop && drop.before !== dg.src &&
+         !(drop.container === dg.src.parentNode && drop.before === dg.src.nextSibling)){
+        drop.container.insertBefore(dg.src, drop.before);
+        dg.moved = true;
+      }
+      if(e.cancelable) e.preventDefault();
+      return;
+    }
+    if(!dg.armed) return;
+    if(Math.abs(e.clientX - dg.startX) > TOL || Math.abs(e.clientY - dg.startY) > TOL){
+      if(dg.holdReady){
+        dg.holdReady = false;
+        dg.curX = e.clientX; dg.curY = e.clientY;
+        startDrag();
+        return;
+      }
+      cancelArm();
+    }
+  }, {passive:false});
+
+  window.addEventListener('pointerup', function(){
+    if(!dg.active){ cancelArm(); return; }
+    endDrag(false);
+  }, true);
+
+  window.addEventListener('pointercancel', function(){
+    if(!dg.active){ cancelArm(); return; }
+    endDrag(true);
+  }, true);
+
+  document.addEventListener('contextmenu', function(e){
+    if(dg.active || dg.armed) e.preventDefault();
+  }, true);
+
+  window.addEventListener('blur', function(){ if(dg.active) endDrag(true); });
+
+  /* ⠿ 손잡이 키보드 이동 (위/아래 화살표) */
+  document.addEventListener('keydown', function(e){
+    var t = e.target;
+    if(!t || !t.classList || !t.classList.contains('grip')) return;
+    if(e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    var row = rowOf(t);
+    if(!row) return;
+    var sib = e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling;
+    if(!sib) return;
+    if(e.key === 'ArrowUp') row.parentNode.insertBefore(row, sib);
+    else row.parentNode.insertBefore(sib, row);
+    row.classList.add('just-moved');
+    setTimeout(function(){ row.classList.remove('just-moved'); }, 1200);
+    saveNow();
+    setStatus('순서를 바꿨어요 ✓');
+    say('순서를 바꿨습니다.');
+    try{ t.focus(); }catch(err){}
+  });
+
+  /* ══════════════════════════════════════════════════════════════
+     ② 글자 크기 · 색 편집
+     ══════════════════════════════════════════════════════════════ */
+  var fb      = document.getElementById('fmtBar');
+  var fbSize  = document.getElementById('fbSize');
+  var fbTgt   = document.getElementById('fbTarget');
+  var fbColor = document.getElementById('fbColor');
+  var fbClose = document.getElementById('fbClose');
+
+  var curEd = null;        /* 지금 편집 중인 칸 */
+  var savedRange = null;   /* 모바일에서 막대를 눌러 포커스가 풀려도 기억해 두는 선택 영역 */
+
+  function edFrom(node){
+    var el = node;
+    if(!el) return null;
+    if(el.nodeType !== 1) el = el.parentElement;
+    if(!el || !el.closest) return null;
+    return el.closest('.ed');
+  }
+  function showBar(on){ if(fb) fb.classList.toggle('on', !!on); }
+  function rgbToHex(c){
+    var m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c || '');
+    if(!m) return '';
+    function h(n){ n = parseInt(n, 10); return ('0' + n.toString(16)).slice(-2); }
+    return '#' + h(m[1]) + h(m[2]) + h(m[3]);
+  }
+
+  function activeRange(ed){
+    var sel = window.getSelection();
+    if(sel && sel.rangeCount){
+      var r = sel.getRangeAt(0);
+      if(!r.collapsed && ed.contains(r.startContainer) && ed.contains(r.endContainer)){
+        if(edFrom(r.startContainer) === ed && edFrom(r.endContainer) === ed) return r;
+      }
+    }
+    if(savedRange && !savedRange.collapsed){
+      try{
+        if(savedRange.startContainer.isConnected &&
+           ed.contains(savedRange.startContainer) && ed.contains(savedRange.endContainer) &&
+           edFrom(savedRange.startContainer) === ed && edFrom(savedRange.endContainer) === ed){
+          return savedRange;
+        }
+      }catch(e){}
+    }
+    return null;
+  }
+
+  function touches(range, node){
+    try{
+      return node === range.startContainer || node === range.endContainer ||
+             node.contains(range.startContainer) || node.contains(range.endContainer) ||
+             range.startContainer.contains(node) || range.endContainer.contains(node);
+    }catch(e){ return false; }
+  }
+
+  function styleRange(range, styles){
+    /* 이미 같은 글자에 스타일이 걸려 있으면 겹쳐 감싸지 않고 그 span을 고친다 */
+    var holder = range.commonAncestorContainer;
+    if(holder && holder.nodeType === 3) holder = holder.parentElement;
+    var host = (holder && holder.closest) ? holder.closest('span.fmt') : null;
+    if(host && !host.querySelector('span.fmt')){
+      var rAll = document.createRange();
+      rAll.selectNodeContents(host);
+      if(rAll.toString() === range.toString()){
+        for(var k0 in styles) if(styles[k0]) host.style[k0] = styles[k0];
+        try{
+          var sel0 = window.getSelection();
+          if(sel0){
+            sel0.removeAllRanges();
+            var rr = document.createRange();
+            rr.selectNodeContents(host);
+            sel0.addRange(rr);
+          }
+        }catch(e){}
+        savedRange = null;
+        return host;
+      }
+    }
+
+    var span = document.createElement('span');
+    span.className = 'fmt';
+    for(var k in styles) if(styles[k]) span.style[k] = styles[k];
+    try{
+      range.surroundContents(span);
+    }catch(err){
+      var frag = range.extractContents();
+      span.appendChild(frag);
+      range.insertNode(span);
+    }
+    try{ span.normalize(); }catch(e){}
+    try{
+      var sel = window.getSelection();
+      if(sel){
+        sel.removeAllRanges();
+        var r2 = document.createRange();
+        r2.selectNodeContents(span);
+        sel.addRange(r2);
+      }
+    }catch(e){}
+    savedRange = null;
+    return span;
+  }
+
+  function clearRangeStyle(ed, range, prop){
+    var spans = ed.querySelectorAll('span.fmt');
+    for(var i = spans.length - 1; i >= 0; i--){
+      var s = spans[i];
+      if(!touches(range, s)) continue;
+      s.style[prop] = '';
+      if(!s.getAttribute('style')){
+        var p = s.parentNode;
+        if(p){
+          while(s.firstChild) p.insertBefore(s.firstChild, s);
+          p.removeChild(s);
+        }
+      }
+    }
+    savedRange = null;
+  }
+
+  function targetStyleEl(ed, range){
+    if(!range) return ed;
+    var n = range.startContainer;
+    var el = (n.nodeType === 1) ? n : n.parentElement;
+    return el || ed;
+  }
+
+  function applySize(dir){
+    var ed = curEd;
+    if(!ed || !document.contains(ed)){ noTargetHint(); return; }
+    var r = activeRange(ed);
+    var baseEl = targetStyleEl(ed, r);
+    var base = parseFloat(window.getComputedStyle(baseEl).fontSize);
+    if(!base || isNaN(base)) base = parseFloat(window.getComputedStyle(ed).fontSize) || 13;
+
+    if(dir === 'reset'){
+      if(r) clearRangeStyle(ed, r, 'fontSize');
+      else ed.style.fontSize = '';
+    } else {
+      var px = Math.round(base * (dir === 'up' ? 1.12 : 1 / 1.12));
+      if(px === Math.round(base)) px = Math.round(base) + (dir === 'up' ? 1 : -1);
+      px = Math.max(8, Math.min(48, px));
+      if(r) styleRange(r, {fontSize: px + 'px'});
+      else ed.style.fontSize = px + 'px';
+    }
+    updateBar();
+    saveNow();
+  }
+
+  function applyColor(hex){
+    var ed = curEd;
+    if(!ed || !document.contains(ed)){ noTargetHint(); return; }
+    var r = activeRange(ed);
+    if(r){
+      if(hex) styleRange(r, {color: hex});
+      else clearRangeStyle(ed, r, 'color');
+    } else {
+      if(hex) ed.style.color = hex;
+      else ed.style.color = '';
+    }
+    updateBar();
+    saveNow();
+  }
+
+  function updateBar(){
+    if(!fb) return;
+    var ed = curEd;
+    if(!ed || !document.contains(ed)){ if(fbTgt) fbTgt.textContent = '칸을 먼저 눌러 주세요'; return; }
+    var r = activeRange(ed);
+    var el = targetStyleEl(ed, r);
+    var cs;
+    try{ cs = window.getComputedStyle(el); }catch(e){ return; }
+    if(fbSize) fbSize.textContent = Math.round(parseFloat(cs.fontSize)) + 'px';
+    if(fbTgt) fbTgt.textContent = r ? '선택한 글자' : '칸 전체';
+
+    var hex = rgbToHex(cs.color);
+    var inlineColor = el.style && el.style.color;
+    var sws = fb.querySelectorAll('.sw');
+    for(var i = 0; i < sws.length; i++){
+      var v = sws[i].getAttribute('data-color');
+      var on = v ? (hex === v.toLowerCase()) : !inlineColor;
+      sws[i].classList.toggle('on', !!on);
+    }
+  }
+
+  var lastScan = 0;
+  function noticeChange(){
+    updateBar();
+    var now = Date.now();
+    if(now - lastScan > 1200){
+      lastScan = now;
+      setTimeout(function(){ addGrips(app); }, 60);
+    }
+  }
+
+  function markActive(ed){
+    var prev = document.querySelectorAll('.ed-active');
+    for(var i = 0; i < prev.length; i++) prev[i].classList.remove('ed-active');
+    if(ed && ed.classList) ed.classList.add('ed-active');
+  }
+
+  /* 편집 대상이 없을 때 띄우는 짧은 안내 */
+  function toast(msg){
+    var t = document.getElementById('jsTip');
+    if(!t){
+      t = document.createElement('div');
+      t.id = 'jsTip'; t.className = 'tip'; t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.innerHTML = msg;
+    t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2400);
+  }
+  function noTargetHint(){
+    if(fbTgt) fbTgt.textContent = '칸을 먼저 눌러 주세요';
+    toast('<b>먼저 바꿀 칸을 눌러 주세요</b>칸을 한 번 누르면 초록 테두리가 생기고, 그 칸의 글자 크기·색을 바로 바꿀 수 있어요.');
+  }
+
+  document.addEventListener('focusin', function(e){
+    var ed = edFrom(e.target);
+    if(ed){ curEd = ed; savedRange = null; markActive(ed); showBar(true); updateBar(); }
+    else if(fb && fb.contains(e.target)){ /* 막대 조작 중 */ }
+  });
+
+  document.addEventListener('mousedown', function(e){
+    if(fb && fb.contains(e.target)){ e.preventDefault(); }
+  });
+
+  document.addEventListener('selectionchange', function(){
+    var sel = window.getSelection();
+    if(!sel || !sel.rangeCount) return;
+    var r = sel.getRangeAt(0);
+    var ed = edFrom(r.startContainer);
+    if(ed && !r.collapsed) { curEd = ed; savedRange = r.cloneRange(); }
+    if(curEd && fb && fb.classList.contains('on')) updateBar();
+  });
+
+  if(fb){
+    fb.addEventListener('click', function(e){
+      var t = e.target;
+      if(!t || !t.closest) return;
+      var c = t.closest('[data-color]');
+      if(c){ e.preventDefault(); applyColor(c.getAttribute('data-color')); return; }
+      var s = t.closest('[data-size]');
+      if(s){ e.preventDefault(); applySize(s.getAttribute('data-size')); return; }
+    });
+  }
+  /* 편집 막대는 항상 보이므로 닫기 버튼은 두지 않는다 (fbClose 가 없으면 건너뜀) */
+  if(fbClose){
+    fbClose.addEventListener('click', function(){ showBar(false); });
+  }
+  if(fbColor){
+    fbColor.addEventListener('change', function(){ applyColor(fbColor.value); });
+  }
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains('ed')) noticeChange();
+  });
+  document.addEventListener('blur', function(){
+    setTimeout(function(){ if(curEd) updateBar(); }, 0);
+  }, true);
+
+  /* ══════════════════════════════════════════════════════════════
+     ③ 안내 · 사용법
+     ══════════════════════════════════════════════════════════════ */
+  var tip = document.getElementById('tip');
+  var tipClose = document.getElementById('tipClose');
+  var TIP_KEY = 'danang-plan-tip-v1';
+
+  function hideTip(){
+    if(!tip) return;
+    tip.classList.remove('on');
+    try{ localStorage.setItem(TIP_KEY, '1'); }catch(e){}
+  }
+  var seen = false;
+  try{ seen = localStorage.getItem(TIP_KEY) === '1'; }catch(e){ seen = false; }
+  if(tip && !seen){
+    setTimeout(function(){ tip.classList.add('on'); }, 1400);
+    setTimeout(function(){ if(!seen) hideTip(); }, 11000);
+  }
+  if(tipClose) tipClose.addEventListener('click', hideTip);
+
+  var helpMask = document.getElementById('helpMask');
+  var helpOk = document.getElementById('helpOk');
+  function openHelp(v){
+    if(!helpMask) return;
+    helpMask.classList.toggle('on', v);
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('[data-help]')){ e.preventDefault(); openHelp(true); return; }
+    if(t === helpMask || (helpOk && t === helpOk)){ openHelp(false); }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') openHelp(false);
+  });
+
+  /* 행 추가 후에도 손잡이가 붙도록 */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('[data-action="add-row"], [data-action="add-chk"]')){
+      setTimeout(function(){ addGrips(app); }, 30);
+    }
+  });
+
+  window.addEventListener('load', function(){ updateBar(); });
+})();
+</script>
+
+</body>
+</html>
