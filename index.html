@@ -2202,8 +2202,9 @@
       lastAt = at;
       saveMeta();
       setChip('ok', '☁️ 동기화됨 · ' + hhmm());
-    }).catch(function(){
-      setChip('off', '⚠️ 오프라인 · 이 기기에만 저장');
+    }).catch(function(err){
+      var tag = (err && err.message) ? ' ' + String(err.message).slice(0, 16) : '';
+      setChip('off', '⚠️ 저장 안 됨' + tag + ' · 이 기기에만 저장');
     }).then(function(){
       inflight = false;
       if(again){ again = false; push(false); }
