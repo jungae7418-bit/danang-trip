@@ -2370,9 +2370,11 @@
       if(ok) say('<b>동기화 링크를 복사했어요</b>다른 기기 브라우저 주소창에 붙여 열면 같은 내용이 이어집니다.', 4500);
       else { try{ window.prompt('아래 링크를 복사해서 다른 기기에서 열어 주세요', url); }catch(e){} }
     }
+    /* 손가락으로 누른 순간(제스처) 안에서 바로 복사하는 쪽이 아이폰에서 더 잘 된다 */
+    if(legacyCopy(url)){ done(true); return; }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(legacyCopy(url)); });
-    } else done(legacyCopy(url));
+      navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(false); });
+    } else done(false);
   }
 
   /* ── JSON 백업 내보내기 / 불러오기 ───────────────────────── */
