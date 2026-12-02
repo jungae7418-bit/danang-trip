@@ -2039,6 +2039,7 @@
   var lastTouch = 0;
   var timer = null;      /* 올리기 대기(디바운스) */
   var inflight = false;  /* 올리는 중 */
+  var lastPushed = '';   /* 마지막으로 올린 내용 */
   var again = false;     /* 올리는 중에 또 고쳤음 */
   var applying = false;  /* 다른 기기 내용을 화면에 반영하는 중 */
   var gone = false;      /* 통이 없어짐(만료/삭제) */
@@ -2207,6 +2208,7 @@
     var at = sameAt ? (lastAt || millis()) : millis();
     /* 간직하지 않을 표시(편집 중 테두리·끌기 표시)는 클라우드에 남기지 않는다 */
     var html = snapshotHtml().replace(/\s(?:ed-active|drag-src|just-moved)(?=["\s]|$)/g, '');
+    if(!sameAt && html === lastPushed){ okNow(); return; }   /* 이미 올린 그대로면 다시 쓰지 않는다 */
     var body = JSON.stringify({v: 1, updatedAt: at, data: html});
     if(byteLen(body) > MAX_BYTES){
       setChip('off', '⚠️ 용량 초과 · 이 기기에만 저장');
@@ -2223,6 +2225,7 @@
     }).then(function(r){
       if(!r.ok) throw new Error('HTTP ' + r.status);
       lastAt = at;
+      lastPushed = html;
       saveMeta();
       dbg('push ok');
       setChip('ok', '☁️ 동기화됨 · ' + hhmm());
@@ -2301,7 +2304,6 @@
 
   document.addEventListener('input', function(){ queue(); }, true);
   document.addEventListener('change', function(){ queue(); }, true);
-  document.addEventListener('blur', function(){ if(timer) flushNow(); }, true);
   document.addEventListener('click', function(e){
     var t = e.target;
     if(!t || !t.closest) return;
