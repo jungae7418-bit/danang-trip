@@ -1320,7 +1320,7 @@
 
   /* 저장 안 된 마지막 입력 보호 */
   function flush(){
-    if(!storageOK || resetting) return;
+    if(!storageOK || resetting || window.__dpResetting) return;
     try { localStorage.setItem(KEY, snapshot()); } catch(e){}
   }
   window.addEventListener('pagehide', flush);
@@ -2326,6 +2326,7 @@
     var ok = window.confirm('작성한 내용을 모두 지우고 처음 상태로 되돌릴까요?\n폰·PC 클라우드에 저장된 내용도 함께 지워집니다.\n이 작업은 되돌릴 수 없습니다.');
     if(!ok) return;
     if(timer){ clearTimeout(timer); timer = null; }
+    window.__dpResetting = true;   /* 페이지를 떠날 때 앱이 다시 저장해 버리지 않게 */
     try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(OLD_KEY); }catch(err){}
     function go(){ if(reloaded) return; reloaded = true; location.reload(); }
     if(cfg && !gone){
