@@ -2251,6 +2251,7 @@
     }).then(function(obj){
       var data = (obj && typeof obj.data === 'string') ? obj.data : '';
       var at   = (obj && typeof obj.updatedAt === 'number') ? obj.updatedAt : 0;
+      var html = data.replace(/\s(?:ed-active|drag-src|just-moved)(?=["\s]|$)/g, '');
       if(data.length < 40){
         /* 아직 비어 있는 통 → 지금 이 기기 내용을 올려 기준을 만든다 */
         if(initial){ push(false); }
@@ -2265,8 +2266,11 @@
         lastAt = Math.max(lastAt, at);
         saveMeta();
         okNow();
+        /* 이 기기와 클라우드가 같은 상태로 확인된 때에만 만료 시계를 늘린다
+           (상대가 더 새로운 내용을 올렸는데 옛 내용으로 덮어쓰는 일을 막기 위해) */
+        if(norm(html) === norm(lastPushed)) keepAlive();
+        else lastPushed = '';   /* 클라우드 내용이 내가 올린 것과 다르면 다음 저장 때 다시 올린다 */
       }
-      keepAlive();
     }).catch(function(err){
       if(err && err.code === 404){
         gone = true;
