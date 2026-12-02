@@ -1146,6 +1146,9 @@
     } catch(e){
       setStatus('저장 실패 · 인쇄/PDF로 보관');
     }
+    /* 2026-12-02 ☁️ 클라우드 동기화: 이 앱의 모든 저장(입력·행 추가/삭제·끌기·글자 모양·보기 전환)은
+       결국 이 함수를 거친다. 여기서 한 번 알려 주면 화면 어디를 고쳐도 빠짐없이 올라간다. */
+    if(window.__dpAfterSave){ try{ window.__dpAfterSave(); }catch(e){} }
   }
   function save(now){
     if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
@@ -2054,6 +2057,25 @@
     chip.className = 'syncchip ' + (kind || '');
     chip.textContent = text;
   }
+  /* 진단용 — 주소에 ?dbg=1 이 있을 때만 화면 아래에 짧은 기록을 띄운다 */
+  var DBG = location.search.indexOf('dbg') >= 0;
+  var dlog = [];
+  function dbg(msg){
+    if(!DBG) return;
+    var d = new Date();
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    dlog.push(p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' ' + msg);
+    if(dlog.length > 9) dlog.shift();
+    var el = byId('syncDbg');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'syncDbg';
+      el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;background:rgba(0,0,0,.82);' +
+        'color:#fff;font:10px/1.45 ui-monospace,monospace;padding:6px 8px;border-radius:8px;max-width:56vw;white-space:pre-wrap';
+      document.body.appendChild(el);
+    }
+    el.textContent = dlog.join('\n');
+  }
   /* 이미 ‘동기화됨’으로 보이는 상태면 시각만 새로 찍지 않는다 */
   function okNow(){
     if(!chip || chip.className.indexOf('ok') < 0) setChip('ok', '☁️ 동기화됨 · ' + hhmm());
@@ -2190,8 +2212,9 @@
       setChip('off', '⚠️ 용량 초과 · 이 기기에만 저장');
       return;
     }
-    if(inflight){ again = true; return; }
+    if(inflight){ again = true; dbg('push skip(inflight)'); return; }
     inflight = true;
+    dbg('push at=' + at + ' bytes=' + byteLen(body));
     setChip('saving', '⏳ 저장 중...');
     fetch(API + cfg.id, {
       method: 'PUT',
@@ -2201,9 +2224,11 @@
       if(!r.ok) throw new Error('HTTP ' + r.status);
       lastAt = at;
       saveMeta();
+      dbg('push ok');
       setChip('ok', '☁️ 동기화됨 · ' + hhmm());
     }).catch(function(err){
       var tag = (err && err.message) ? ' ' + String(err.message).slice(0, 16) : '';
+      dbg('push ERR' + tag);
       setChip('off', '⚠️ 저장 안 됨' + tag + ' · 이 기기에만 저장');
     }).then(function(){
       inflight = false;
@@ -2230,6 +2255,7 @@
         return;
       }
       if(at > lastAt){
+        dbg('pull newer at=' + at);
         applyHtml(data, at, false);
         setChip('ok', '☁️ 동기화됨 · ' + hhmm());
       } else {
@@ -2260,7 +2286,8 @@
 
   /* ── 고치면 올리기 (0.6초 뒤 · 저장 버튼은 바로) ──────────── */
   function queue(){
-    if(!cfg || applying || gone) return;
+    if(!cfg || applying || gone){ dbg('queue blocked cfg=' + !!cfg + ' applying=' + applying + ' gone=' + gone); return; }
+    dbg('queue');
     if(timer) clearTimeout(timer);
     timer = setTimeout(function(){ timer = null; push(false); }, DEBOUNCE);
   }
@@ -2268,6 +2295,9 @@
     if(timer){ clearTimeout(timer); timer = null; }
     push(false);
   }
+
+  /* 앱의 모든 저장이 지나는 곳(script 1 의 persist)에서 부른다 */
+  window.__dpAfterSave = function(){ dbg('afterSave'); queue(); };
 
   document.addEventListener('input', function(){ queue(); }, true);
   document.addEventListener('change', function(){ queue(); }, true);
