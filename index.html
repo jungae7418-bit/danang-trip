@@ -334,6 +334,96 @@
   tr.just-moved > td{animation:rowflash 1.1s ease}
   li.just-moved{animation:rowflash 1.1s ease}
 
+  /* ══════════════════════════════════════════════════════════════
+     2026-12-05 추가 — 🗓 끌어서 날짜 이동 · 날짜 도크 · 옮기기 시트
+     ══════════════════════════════════════════════════════════════ */
+  /* 손잡이를 조금 더 잘 보이게 (끌기 · 톡 누르기 둘 다 이 손잡이로) */
+  .grip{opacity:.72}
+  tr:hover .grip, .grip:focus, .grip:focus-visible{opacity:1}
+  .grip:active{cursor:grabbing}
+  @media (hover:none){ .grip{opacity:.72} .grip:active{opacity:1} }
+
+  /* 끌고 있는 동안 화면 위에 뜨는 날짜 도크 (모바일 하루씩 보기) */
+  .drag-dock{
+    position:fixed; left:50%; transform:translateX(-50%);
+    top:calc(env(safe-area-inset-top) + 6px); z-index:9996;
+    display:flex; align-items:center; gap:4px; padding:5px 7px;
+    background:rgba(9,64,70,.95); border-radius:999px;
+    box-shadow:0 16px 32px -12px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.14);
+    max-width:calc(100vw - 16px); overflow:hidden;
+  }
+  .drag-dock .dock-lbl{font-size:9.5px; font-weight:800; color:rgba(255,255,255,.62);
+    letter-spacing:.04em; padding:0 3px; white-space:nowrap}
+  .drag-dock .dock-day{
+    font-size:10.5px; font-weight:800; color:#dff1f1; background:rgba(255,255,255,.13);
+    border-radius:999px; padding:5px 8px; white-space:nowrap;
+    transition:background .12s ease, color .12s ease, transform .12s ease;
+  }
+  .drag-dock .dock-day.on{background:#fff; color:var(--ocean-d); transform:scale(1.06)}
+  .drag-dock .dock-day.is-now{opacity:.45}
+
+  /* 옮기기 · 날짜 맞바꾸기 시트 */
+  .sheet-mask{
+    position:fixed; inset:0; z-index:9997; background:rgba(12,32,36,.5);
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .sheet-mask.on{display:flex}
+  .sheet{
+    width:100%; max-width:520px; background:#fff; border-radius:18px 18px 0 0;
+    padding:14px 15px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 -22px 54px -22px rgba(0,0,0,.55); max-height:86vh; overflow:auto;
+    animation:sheetUp .18s ease both;
+  }
+  @keyframes sheetUp{from{transform:translateY(18px); opacity:.55} to{transform:none; opacity:1}}
+  .sheet-head{display:flex; align-items:center; gap:8px}
+  .sheet-head h3{margin:0; font-size:14px; color:var(--ocean-d); letter-spacing:-.02em}
+  .sheet-x{margin-left:auto; border:0; background:#f2efea; color:#7c8b90; width:26px; height:26px;
+    border-radius:50%; font-size:11px; cursor:pointer; font-family:inherit; line-height:1}
+  .sheet-sub{font-size:11.5px; color:var(--muted); margin:5px 0 11px; line-height:1.45}
+  .sheet-lbl{font-size:10.5px; font-weight:800; color:#8a9a9e; letter-spacing:.02em; margin:0 0 6px}
+  .sheet-days{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px}
+  .sheet-day{
+    display:flex; flex-direction:column; gap:1px; align-items:flex-start;
+    border:1px solid #e2dbcf; background:#fff; border-radius:11px; padding:8px 11px;
+    font-family:inherit; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent;
+  }
+  .sheet-day .sd-name{font-size:12.5px; font-weight:800; color:var(--ink); letter-spacing:-.01em}
+  .sheet-day .sd-cnt{font-size:10px; color:var(--muted); font-weight:700}
+  .sheet-day:active{background:#eef8f8}
+  .sheet-day.is-now{background:#f5f2ec; border-style:dashed; opacity:.7; cursor:default}
+  .sheet-row{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px}
+  .sheet-row button{
+    border:1px solid #c8dcdd; background:#f5fbfb; color:var(--ocean); border-radius:10px;
+    padding:9px 8px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer;
+  }
+  .sheet-swap{display:grid; grid-template-columns:1fr auto 1fr; gap:6px; align-items:center; margin-bottom:9px}
+  .sheet-swap select{
+    font-family:inherit; font-size:12.5px; font-weight:700; color:var(--ink); background:#fff;
+    border:1px solid #e2dbcf; border-radius:10px; padding:9px 8px; width:100%;
+    -webkit-appearance:none; appearance:none; text-align:center;
+  }
+  .sw-mid{font-weight:800; color:var(--ocean); font-size:13px}
+  .sheet-go{
+    width:100%; border:0; border-radius:12px; background:var(--ocean); color:#fff;
+    font-family:inherit; font-weight:800; font-size:13px; padding:12px; cursor:pointer; margin-bottom:6px;
+    box-shadow:0 12px 22px -14px rgba(10,75,82,.9);
+  }
+  .sheet-cancel{
+    width:100%; border:1px solid #e2dbcf; background:#fff; color:var(--ink-2); border-radius:12px;
+    font-family:inherit; font-weight:800; font-size:12.5px; padding:10px; cursor:pointer;
+  }
+  .tip .mv-undo{pointer-events:auto; margin-left:6px; border:0; border-radius:8px; background:#fff;
+    color:#12474e; font-family:inherit; font-weight:800; font-size:11px; padding:4px 9px; cursor:pointer}
+  .day-swap{
+    margin-left:auto; border:1px solid #e3c795; background:#fffaf1; color:#8a4c0f;
+    border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800; font-family:inherit;
+    cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent;
+  }
+  .day-swap:active{background:#fdf0d9}
+  @keyframes dayflash{0%{background:#d9f1f1} 100%{background:transparent}}
+  .day-col.swapped{animation:dayflash 1.2s ease}
+  @media print{ .day-swap, .drag-dock, .sheet-mask{display:none !important} }
+
   /* ── ② 글자 편집 막대 ─────────────────────────────────────── */
   /* 글자 편집 막대 — HTML 에 처음부터 배치되어 JS 없이도 보인다 */
   .fmtbar{
@@ -435,6 +525,7 @@
   }
   .tip.on{opacity:1; transform:translateX(-50%) translateY(0)}
   .tip b{display:block; font-size:12.6px; margin-bottom:2px; color:#fff}
+  .tip b.i{display:inline; font-size:inherit; font-weight:800; margin:0}
   .tip-x{position:absolute; right:8px; top:8px; width:24px; height:24px; border-radius:50%;
     border:0; background:rgba(255,255,255,.16); color:#fff; font-size:10px; cursor:pointer;
     pointer-events:auto; line-height:1}
@@ -977,9 +1068,9 @@
 
 <!-- ══ 안내 토스트 ══ -->
 <div class="tip" id="tip" role="status">
-  <b>일정을 꾹~ 누른 채로 끌면 순서가 바뀝니다</b>
-  PC는 마우스로, 모바일은 손가락으로 · 다른 날 칸으로도 옮길 수 있어요.
-  글자 크기·색은 칸을 누른 뒤 위쪽 막대에서 바꿉니다.
+  <b>일정을 끌어서 다른 날로도 옮길 수 있어요</b>
+  손잡이 <b class="i">⠿</b>를 끌면 순서·날짜가 바뀌고, 톡 누르면 날짜를 골라 보낼 수 있어요.
+  상단 <b class="i">🔁 날 맞바꾸기</b>로 두 날 일정을 통째로 바꿉니다.
   <button type="button" class="tip-x" id="tipClose" aria-label="안내 닫기">✕</button>
 </div>
 
@@ -988,11 +1079,16 @@
   <div class="help-box" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h3 id="helpTitle">✈️ 사용법</h3>
     <ol>
-      <li><b>일정 순서 바꾸기</b> — 일정 한 줄을 <b>0.3초쯤 꾹 누른 채로</b> 위아래로 끌면 순서가 바뀝니다.
-        PC는 마우스 왼쪽 버튼으로 꾹 누르고, 모바일은 손가락으로 꾹 누르면 됩니다.
-        손잡이 <b>⠿</b>(줄 오른쪽 위)를 잡고 바로 끌 수도 있어요.
-        다른 날짜 칸 위로 끌어다 놓으면 <b>날짜 이동</b>도 됩니다.
-        (모바일은 <b>↔ 다섯 날 한 번에</b>로 보면 날짜 간 이동이 쉬워요.)</li>
+      <li><b>일정 순서·날짜 바꾸기</b> — 일정 줄 오른쪽 손잡이 <b>⠿</b>를 잡고 끌면 순서가 바뀝니다.
+        다른 날 칸 위로 끌어다 놓으면 <b>그 날짜로 이동</b>합니다.
+        모바일에서 하루씩 보는 중에는 끌어 올리면 화면 위에 <b>날짜 도크</b>가 떠서,
+        <b>1/2 ↔ 1/3</b>처럼 다른 날로도 그대로 놓을 수 있어요.
+        (줄을 0.3초쯤 꾹 눌러 끌어도 됩니다.)</li>
+      <li><b>다른 날로 보내기</b> — 손잡이 <b>⠿</b>를 끌지 않고 <b>톡</b> 누르면 날짜 목록이 뜹니다.
+        보낼 날을 한 번 누르면 그 날 맨 아래로 옮겨지고, <b>↑ 위로 한 칸 / ↓ 아래로 한 칸</b>으로 순서만 바꿀 수도 있어요.</li>
+      <li><b>날짜 맞바꾸기</b> — 일자별 일정 제목 옆 <b>🔁 날 맞바꾸기</b>를 누르면
+        두 날(예: 1/2와 1/3)의 <b>일정·메모·소제목을 통째로</b> 서로 바꿉니다. 날짜 표시는 그대로 남습니다.
+        옮기거나 바꾼 직후 화면 아래 <b>[되돌리기]</b>를 누르면 전 상태로 돌아갑니다.</li>
       <li><b>글자 크기</b> — 칸을 누르면 위쪽에 막대가 나타납니다. <b>가− / 가＋</b>로 크기를 바꾸고
         <b>기본</b>을 누르면 원래 크기로 돌아갑니다.</li>
       <li><b>글자 색</b> — 색 동그라미를 누르면 그 칸의 글자색이 바뀝니다.
@@ -1436,7 +1532,9 @@
     armed:null, timer:null, active:false, src:null, ghost:null,
     pid:null, startX:0, startY:0, curX:0, curY:0, dx:0, dy:0,
     group:null, moved:false, raf:0, origParent:null, origNext:null,
-    pressEd:false, holdReady:false
+    pressEd:false, holdReady:false,
+    /* 2026-12-05 — 손잡이 톡 누르기(이동 시트) · 날짜 도크 · 되돌리기 */
+    fromGrip:false, dockIdx:-1, undoHtml:null, movedRecently:false, startDay:-1
   };
 
   function stopScroll(e){ if(dg.active) e.preventDefault(); }
@@ -1478,6 +1576,11 @@
     dg.moved = false;
     dg.origParent = row.parentNode;
     dg.origNext = row.nextSibling;
+    /* 끌기 전 상태를 되돌리기용으로 남겨 둔다 (다른 날에 놓았을 때 하루 전체 되돌리기) */
+    dg.undoHtml = app ? app.innerHTML.replace(/\s(?:ed-active|drag-src|just-moved)(?=["\s]|$)/g, '') : null;
+    dg.dockIdx = -1;
+    dg.startDay = row.tagName === 'TR' && window.__dpMove ? window.__dpMove.dayOf(row) : -1;
+    if(window.__dpMove){ try{ window.__dpMove.dockShow(row); }catch(e){} }
 
     var ae = document.activeElement;
     if(ae && ae !== document.body && typeof ae.blur === 'function'){ try{ ae.blur(); }catch(e){} }
@@ -1498,6 +1601,7 @@
   function tick(){
     if(!dg.active) return;
     var y = dg.curY, x = dg.curX, vh = window.innerHeight, M = 76;
+    if(dg.dockIdx >= 0){ dg.raf = requestAnimationFrame(tick); return; }   /* 날짜 도크 위에서는 화면을 밀지 않는다 */
     if(y < M) window.scrollBy(0, -Math.max(2, Math.round((M - y) / 4)));
     else if(y > vh - M) window.scrollBy(0, Math.max(2, Math.round((y - (vh - M)) / 4)));
     var el = document.elementFromPoint(x, y);
@@ -1559,7 +1663,8 @@
     clearArmTimer();
     if(!dg.active){ dg.armed = null; return; }
 
-    var row = dg.src, moved = dg.moved;
+    var row = dg.src, moved = dg.moved, dockDay = dg.dockIdx, undoSnap = dg.undoHtml, startDay = dg.startDay;
+    if(window.__dpMove){ try{ window.__dpMove.dockHide(); window.__dpMove.dockMark(-1); }catch(e){} }
     if(restore && dg.origParent && document.contains(dg.origParent)){
       dg.origParent.insertBefore(row, dg.origNext || null);
     }
@@ -1571,20 +1676,35 @@
     dg.active = false; dg.src = null; dg.group = null; dg.moved = false;
     dg.armed = null; dg.origParent = null; dg.origNext = null;
     dg.holdReady = false; dg.pressEd = false;
+    dg.dockIdx = -1; dg.undoHtml = null; dg.startDay = -1;
 
     if(restore){ setStatus('되돌렸어요'); }
+    else if(dockDay >= 0){
+      /* 날짜 도크 위에 놓았다 → 그 날 맨 아래로 옮기기 */
+      dg.movedRecently = true;
+      setTimeout(function(){ dg.movedRecently = false; }, 600);
+      var MV = window.__dpMove;
+      if(MV && row){ MV.dropOnDay(row, dockDay, undoSnap); }
+    }
     else if(moved){
       row.classList.add('just-moved');
       var r0 = row;
       setTimeout(function(){ r0.classList.remove('just-moved'); }, 1200);
+      if(window.__dpMove && undoSnap){ window.__dpMove.setUndo(undoSnap); }
+      dg.movedRecently = true;
+      setTimeout(function(){ dg.movedRecently = false; }, 600);
       saveNow();
-      setStatus('순서를 바꿨어요 ✓');
-      say('순서를 바꿨습니다. 저장했습니다.');
+      var movedDay = false;
+      if(window.__dpMove){ try{ movedDay = window.__dpMove.afterDrag(row, undoSnap, startDay); }catch(e){} }
+      if(!movedDay){
+        setStatus('순서를 바꿨어요 ✓');
+        say('순서를 바꿨습니다. 저장했습니다.');
+      }
     }
   }
 
   function clearArmTimer(){ if(dg.timer){ clearTimeout(dg.timer); dg.timer = null; } }
-  function cancelArm(){ clearArmTimer(); dg.holdReady = false; if(!dg.active) dg.armed = null; }
+  function cancelArm(){ clearArmTimer(); dg.holdReady = false; dg.fromGrip = false; if(!dg.active) dg.armed = null; }
 
   document.addEventListener('pointerdown', function(e){
     if(dg.active) return;
@@ -1615,7 +1735,12 @@
     dg.startX = dg.curX = e.clientX;
     dg.startY = dg.curY = e.clientY;
 
-    if(grip){ startDrag(); return; }
+    if(grip){
+      /* 손잡이: 살짝 움직이면 끌기 시작, 가만히 톡 누르면 '다른 날로 보내기' 시트 */
+      dg.fromGrip = true;
+      return;
+    }
+    dg.fromGrip = false;
     dg.pressEd = !!(t.closest('.ed'));
     dg.holdReady = false;
     dg.timer = setTimeout(function(){
@@ -1636,6 +1761,14 @@
         var tx = dg.curX - dg.dx, ty = dg.curY - dg.dy;
         dg.ghost.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(1.015)';
       }
+      var MVd = window.__dpMove;
+      var dockI = MVd ? MVd.dockHit(dg.curX, dg.curY) : -1;
+      if(dockI >= 0){
+        if(dg.dockIdx !== dockI){ dg.dockIdx = dockI; MVd.dockMark(dockI); }
+        if(e.cancelable) e.preventDefault();
+        return;
+      }
+      if(dg.dockIdx >= 0){ dg.dockIdx = -1; if(MVd) MVd.dockMark(-1); }
       var drop = findDrop(dg.curX, dg.curY);
       if(drop && drop.before !== dg.src &&
          !(drop.container === dg.src.parentNode && drop.before === dg.src.nextSibling)){
@@ -1646,6 +1779,16 @@
       return;
     }
     if(!dg.armed) return;
+    if(dg.fromGrip){
+      /* 손잡이에서 3px 넘게 움직이면 그때 끌기를 시작한다 */
+      if(Math.abs(e.clientX - dg.startX) > 3 || Math.abs(e.clientY - dg.startY) > 3){
+        dg.fromGrip = false;
+        dg.curX = e.clientX; dg.curY = e.clientY;
+        startDrag();
+        return;
+      }
+      return;
+    }
     if(Math.abs(e.clientX - dg.startX) > TOL || Math.abs(e.clientY - dg.startY) > TOL){
       if(dg.holdReady){
         dg.holdReady = false;
@@ -1672,6 +1815,19 @@
   }, true);
 
   window.addEventListener('blur', function(){ if(dg.active) endDrag(true); });
+
+  /* ⠿ 손잡이를 톡 누르면(끌지 않고) '다른 날로 보내기' 시트를 연다 */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var g = t.closest('.grip');
+    if(!g) return;
+    if(dg.active || dg.movedRecently) return;
+    e.preventDefault();
+    var row = rowOf(g);
+    if(!row) return;
+    if(window.__dpMove){ window.__dpMove.openMove(row); }
+  });
 
   /* ⠿ 손잡이 키보드 이동 (위/아래 화살표) */
   document.addEventListener('keydown', function(e){
@@ -2004,9 +2160,535 @@
   window.addEventListener('load', function(){ updateBar(); });
 
   /* 2026-12-02 ☁️ 동기화 스크립트에서 다시 그린 뒤 순서 손잡이를 다시 붙일 수 있게 */
-  window.__dpGrips = function(){ try{ addGrips(app); }catch(e){} };
+  window.__dpGrips = function(){ try{ addGrips(app); if(window.__dpMove) window.__dpMove.syncUi(); }catch(e){} };
 })();
 </script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-05 추가 — 🗓 일정을 다른 날로 간편 이동 · 날짜 맞바꾸기
+
+   · 일정 줄의 손잡이(⠿)를 끌어서 다른 날 칸이나 화면 위의 '날짜 도크'에
+     놓으면 그 날로 옮겨집니다. (PC 마우스 · 아이폰 손가락 모두)
+   · 손잡이(⠿)를 톡 누르면 '다른 날로 보내기' 시트가 열립니다.
+     1/2 ↔ 1/3 처럼 작은 화면에서도 두 번의 누름으로 옮길 수 있습니다.
+   · 상단 [🔁 날 맞바꾸기]로 두 날의 일정(＋메모·소제목)을 통째로 맞바꿉니다.
+   · 옮긴 직후 위쪽 토스트의 [되돌리기]로 한 단계 되돌릴 수 있습니다.
+
+   ※ 저장은 기존 경로를 그대로 씁니다 — 화면을 고치면 자동 저장(localStorage)과
+     클라우드 동기화(0.6초 뒤 올리기)가 예전과 똑같이 따라옵니다.
+     저장 키·데이터 구조·기존 기능은 하나도 바꾸지 않았습니다.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+
+  var app = document.getElementById('app');
+  if(!app) return;
+
+  var FALLBACK = ['12/31','1/1','1/2','1/3','1/4'];
+
+  function byId(id){ return document.getElementById(id); }
+  function saveNow(){ try{ document.dispatchEvent(new Event('input')); }catch(e){} }
+  function setStatus(m){ var s = byId('status'); if(s) s.textContent = m; }
+  function hhmm(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function cleanCls(h){
+    return String(h || '').replace(/\s(?:ed-active|drag-src|just-moved)(?=["\s]|$)/g, '');
+  }
+
+  /* ── 날짜 칸 다루기 ────────────────────────────────────────── */
+  function grid(){ return byId('dayGrid'); }
+  function cols(){ var g = grid(); return g ? g.querySelectorAll('.day-col') : []; }
+  function colAt(i){ var cs = cols(); return cs[i] || null; }
+  function tbodyOf(col){
+    var t = col ? col.querySelector('table') : null;
+    return t ? t.tBodies[0] : null;
+  }
+  function labelOf(col, i){
+    var t = col ? col.querySelector('h3 .tag') : null;
+    var s = t ? String(t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return s || (FALLBACK[i] || ('Day ' + (i + 1)));
+  }
+  function labels(){ var cs = cols(), out = []; for(var i = 0; i < cs.length; i++) out.push(labelOf(cs[i], i)); return out; }
+  function dayOf(row){
+    if(!row || !row.closest) return -1;
+    var col = row.closest('.day-col');
+    if(!col) return -1;
+    var cs = cols();
+    for(var i = 0; i < cs.length; i++) if(cs[i] === col) return i;
+    return -1;
+  }
+
+  /* ── 되돌리기 (한 단계) ───────────────────────────────────── */
+  var undoHtml = null;
+  function captureUndo(){ undoHtml = app ? cleanCls(app.innerHTML) : null; }
+  function setUndo(h){ undoHtml = h || null; }
+  function applyUndo(){
+    if(!undoHtml) return false;
+    var h = undoHtml;
+    undoHtml = null;
+    app.innerHTML = h;
+    if(window.__dpRefresh) window.__dpRefresh();
+    if(window.__dpGrips) window.__dpGrips();
+    saveNow();
+    return true;
+  }
+
+  /* ── 알림 (되돌리기 버튼 포함) ─────────────────────────────── */
+  function note(msg, undoable, ms){
+    var t = byId('jsTip');
+    if(!t){
+      t = document.createElement('div');
+      t.id = 'jsTip'; t.className = 'tip'; t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.innerHTML = '<b>' + msg + '</b>' +
+      (undoable ? '<button type="button" class="tip-b mv-undo">되돌리기</button>' : '');
+    t.classList.add('on');
+    clearTimeout(note._t);
+    note._t = setTimeout(function(){ t.classList.remove('on'); }, ms || (undoable ? 6000 : 3000));
+  }
+
+  /* ── 한 줄 옮기기 ─────────────────────────────────────────── */
+  function flash(row){
+    if(!row || !row.classList) return;
+    row.classList.remove('just-moved');
+    void row.offsetWidth;
+    row.classList.add('just-moved');
+    setTimeout(function(){ if(row.classList) row.classList.remove('just-moved'); }, 1300);
+  }
+  function blankLike(row){
+    var tr = row.cloneNode(true);
+    tr.className = '';
+    var eds = tr.querySelectorAll('.ed, .note');
+    for(var i = 0; i < eds.length; i++) eds[i].innerHTML = '';
+    var ins = tr.querySelectorAll('input');
+    for(var k = 0; k < ins.length; k++){
+      if(ins[k].type === 'checkbox'){ ins[k].checked = false; ins[k].removeAttribute('checked'); }
+      else { ins[k].value = ''; ins[k].removeAttribute('value'); }
+    }
+    return tr;
+  }
+  function moveToDay(row, idx, opts){
+    opts = opts || {};
+    var col = colAt(idx), tb = tbodyOf(col);
+    if(!tb || !row) return false;
+    var from = dayOf(row);
+    if(from === idx) return false;
+    if(opts.undoHtml) undoHtml = opts.undoHtml; else captureUndo();
+    var src = row.parentNode;
+    if(opts.top) tb.insertBefore(row, tb.rows[0] || null);
+    else tb.appendChild(row);
+    /* 옮긴 날이 텅 비면 '＋ 일정'이 되지 않으므로 빈 줄 하나를 남긴다 */
+    if(src && src.rows && src.rows.length === 0 && src !== tb) src.appendChild(blankLike(row));
+
+    var g = grid();
+    var tabView = g && !g.classList.contains('all-view');
+    if(tabView && window.__dpSetDay) window.__dpSetDay(idx);
+    flash(row);
+    if(tabView){
+      try{ if(row.scrollIntoView) row.scrollIntoView({block: 'nearest'}); }catch(e){}
+    }
+    saveNow();
+    var to = labelOf(col, idx), frm = from >= 0 ? labelOf(colAt(from), from) : '';
+    setStatus((frm ? frm + ' → ' : '') + to + ' 옮김 · ' + hhmm());
+    note((frm ? frm + ' → ' : '') + to + '로 옮겼어요', true);
+    return true;
+  }
+  function nudge(row, dir){
+    var sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if(!sib || sib.tagName !== 'TR'){
+      note('더 옮길 곳이 없어요', false);
+      return false;
+    }
+    captureUndo();
+    if(dir < 0) row.parentNode.insertBefore(row, sib);
+    else row.parentNode.insertBefore(sib, row);
+    flash(row);
+    saveNow();
+    setStatus('한 칸 옮겼어요 · ' + hhmm());
+    note('한 칸 옮겼어요', true);
+    return true;
+  }
+
+  /* ── 날짜 맞바꾸기 ────────────────────────────────────────── */
+  function ensureDsub(col){
+    var d = col.querySelector('.dsub');
+    if(d) return d;
+    var h3 = col.querySelector('h3');
+    if(!h3) return null;
+    d = document.createElement('span');
+    d.className = 'ed dsub';
+    d.setAttribute('contenteditable', 'true');
+    h3.appendChild(d);
+    return d;
+  }
+  function ensureNote(col){
+    var n = col.querySelector('p.note');
+    if(n) return n;
+    n = document.createElement('p');
+    n.className = 'note ed';
+    n.setAttribute('contenteditable', 'true');
+    n.setAttribute('data-ph', '메모');
+    var add = col.querySelector('[data-action="add-row"]');
+    if(add) col.insertBefore(n, add); else col.appendChild(n);
+    return n;
+  }
+  function swapDays(i, j){
+    if(i === j) return false;
+    var A = colAt(i), B = colAt(j);
+    var tbA = tbodyOf(A), tbB = tbodyOf(B);
+    if(!A || !B || !tbA || !tbB) return false;
+    captureUndo();
+
+    var rowsA = Array.prototype.slice.call(tbA.rows);
+    var rowsB = Array.prototype.slice.call(tbB.rows);
+    var fa = document.createDocumentFragment(), fb = document.createDocumentFragment();
+    for(var a = 0; a < rowsA.length; a++) fb.appendChild(rowsA[a]);   /* B 가 A 의 일정을 받는다 */
+    for(var b = 0; b < rowsB.length; b++) fa.appendChild(rowsB[b]);
+    tbA.appendChild(fa);
+    tbB.appendChild(fb);
+
+    var dA = ensureDsub(A), dB = ensureDsub(B);
+    if(dA && dB){ var h = dA.innerHTML; dA.innerHTML = dB.innerHTML; dB.innerHTML = h; }
+    var nA = ensureNote(A), nB = ensureNote(B);
+    if(nA && nB){ var nh = nA.innerHTML; nA.innerHTML = nB.innerHTML; nB.innerHTML = nh; }
+
+    A.classList.add('swapped'); B.classList.add('swapped');
+    setTimeout(function(){
+      if(A.classList) A.classList.remove('swapped');
+      if(B.classList) B.classList.remove('swapped');
+    }, 1300);
+
+    saveNow();
+    setStatus(labelOf(A, i) + ' ↔ ' + labelOf(B, j) + ' 맞바꿈 · ' + hhmm());
+    note(labelOf(A, i) + ' ↔ ' + labelOf(B, j) + ' 일정을 맞바꿨어요', true);
+    return true;
+  }
+
+  /* ── 화면 아래에서 올라오는 시트 ──────────────────────────── */
+  var mask = null;
+  function ensureSheet(){
+    if(mask) return mask;
+    mask = document.createElement('div');
+    mask.className = 'sheet-mask';
+    mask.id = 'dpSheet';
+    mask.innerHTML =
+      '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dpSheetTitle">' +
+        '<div class="sheet-head"><h3 id="dpSheetTitle">제목</h3>' +
+          '<button type="button" class="sheet-x" data-sheet-close="1" aria-label="닫기">✕</button></div>' +
+        '<p class="sheet-sub" id="dpSheetSub"></p>' +
+        '<div class="sheet-body" id="dpSheetBody"></div>' +
+        '<button type="button" class="sheet-cancel" data-sheet-close="1">닫기</button>' +
+      '</div>';
+    document.body.appendChild(mask);
+    mask.addEventListener('click', function(e){
+      var t = e.target;
+      if(!t || !t.closest) return;
+      if(t === mask || t.closest('[data-sheet-close]')) closeSheet();
+    });
+    return mask;
+  }
+  function openSheet(title, sub, nodes){
+    var m = ensureSheet();
+    byId('dpSheetTitle').textContent = title;
+    var s = byId('dpSheetSub');
+    s.textContent = sub || '';
+    s.style.display = sub ? '' : 'none';
+    var body = byId('dpSheetBody');
+    body.innerHTML = '';
+    for(var i = 0; i < nodes.length; i++) body.appendChild(nodes[i]);
+    m.classList.add('on');
+  }
+  function closeSheet(){ if(mask) mask.classList.remove('on'); }
+
+  var sheetRow = null;
+  function rowTitle(row){
+    var t = row.querySelector('.ed.t');
+    var p = row.querySelector('.ed.place');
+    var a = t ? String(t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var b = p ? String(p.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    if(b.length > 34) b = b.slice(0, 34) + '…';
+    return [a, b].filter(function(v){ return !!v; }).join(' · ') || '이 일정';
+  }
+  function openMove(row){
+    if(!row) return;
+    if(row.tagName === 'LI'){
+      note('체크리스트는 손잡이를 끌어서 순서를 바꿀 수 있어요', false);
+      return;
+    }
+    if(row.tagName !== 'TR') return;
+    var idx = dayOf(row);
+    if(idx < 0){
+      note('일정표의 줄에서만 옮길 수 있어요', false);
+      return;
+    }
+    sheetRow = row;
+    var cs = cols();
+    var nodes = [];
+
+    var lbl = document.createElement('p');
+    lbl.className = 'sheet-lbl';
+    lbl.textContent = '어느 날로 보낼까요? (그 날 맨 아래에 들어갑니다)';
+    nodes.push(lbl);
+
+    var list = document.createElement('div');
+    list.className = 'sheet-days';
+    for(var i = 0; i < cs.length; i++){
+      var tb = tbodyOf(cs[i]);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sheet-day' + (i === idx ? ' is-now' : '');
+      b.setAttribute('data-mv-day', String(i));
+      if(i === idx) b.disabled = true;
+      var nm = document.createElement('span');
+      nm.className = 'sd-name';
+      nm.textContent = labelOf(cs[i], i);
+      var ct = document.createElement('span');
+      ct.className = 'sd-cnt';
+      ct.textContent = (i === idx) ? '지금 이 날' : ((tb ? tb.rows.length : 0) + '개 일정');
+      b.appendChild(nm); b.appendChild(ct);
+      list.appendChild(b);
+    }
+    nodes.push(list);
+
+    var rr = document.createElement('div');
+    rr.className = 'sheet-row';
+    var ups = [['up', '↑ 위로 한 칸'], ['down', '↓ 아래로 한 칸']];
+    for(var k = 0; k < ups.length; k++){
+      var nb = document.createElement('button');
+      nb.type = 'button';
+      nb.setAttribute('data-mv-nudge', ups[k][0]);
+      nb.textContent = ups[k][1];
+      rr.appendChild(nb);
+    }
+    nodes.push(rr);
+
+    openSheet('일정 옮기기', labelOf(cs[idx], idx) + ' · ' + rowTitle(row), nodes);
+  }
+
+  function openSwap(){
+    var cs = cols();
+    if(!cs.length) return;
+    var L = labels();
+    var act = 0;
+    for(var i = 0; i < cs.length; i++) if(cs[i].classList.contains('is-active')) act = i;
+    var a = act, b = (act + 1) % cs.length;
+    if(cs.length > 3 && a === 2 && b === 3){ /* 1/2 · 1/3 사용자가 가장 자주 쓰는 짝은 그대로 둔다 */ }
+
+    var nodes = [];
+    var wrap = document.createElement('div');
+    wrap.className = 'sheet-swap';
+    var selA = document.createElement('select');
+    var selB = document.createElement('select');
+    selA.setAttribute('aria-label', '첫 번째 날');
+    selB.setAttribute('aria-label', '두 번째 날');
+    for(var k = 0; k < L.length; k++){
+      var o1 = document.createElement('option');
+      o1.value = String(k); o1.textContent = L[k];
+      if(k === a) o1.selected = true;
+      selA.appendChild(o1);
+      var o2 = document.createElement('option');
+      o2.value = String(k); o2.textContent = L[k];
+      if(k === b) o2.selected = true;
+      selB.appendChild(o2);
+    }
+    var mid = document.createElement('span');
+    mid.className = 'sw-mid'; mid.textContent = '↔';
+    wrap.appendChild(selA); wrap.appendChild(mid); wrap.appendChild(selB);
+    nodes.push(wrap);
+
+    var info = document.createElement('p');
+    info.className = 'sheet-lbl';
+    nodes.push(info);
+
+    function upd(){
+      var ia = Number(selA.value), ib = Number(selB.value);
+      var ca = tbodyOf(colAt(ia)), cb = tbodyOf(colAt(ib));
+      info.textContent = L[ia] + ' ' + (ca ? ca.rows.length : 0) + '개  ↔  ' +
+                         L[ib] + ' ' + (cb ? cb.rows.length : 0) + '개 · 일정·메모·소제목을 서로 바꿉니다.';
+    }
+    selA.addEventListener('change', upd);
+    selB.addEventListener('change', upd);
+    upd();
+
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'sheet-go';
+    go.textContent = '맞바꾸기';
+    go.addEventListener('click', function(){
+      var ia = Number(selA.value), ib = Number(selB.value);
+      if(ia === ib){ note('서로 다른 두 날을 골라 주세요', false); return; }
+      closeSheet();
+      swapDays(ia, ib);
+    });
+    nodes.push(go);
+
+    openSheet('날짜 맞바꾸기',
+      '두 날의 일정을 통째로 서로 바꿉니다. 날짜 표시(12/31 · 1/2 …)는 그대로 남습니다.', nodes);
+  }
+
+  /* ── 끌 때 화면 위에 뜨는 날짜 도크 ───────────────────────── */
+  var dock = null;
+  function dockShow(row){
+    dockHide();
+    var g = grid();
+    if(!g || g.classList.contains('all-view')) return;      /* 다섯 날이 다 보이면 필요 없다 */
+    if(!window.matchMedia || !window.matchMedia('(max-width: 899px)').matches) return;
+    var cs = cols();
+    if(!cs.length) return;
+    dock = document.createElement('div');
+    dock.className = 'drag-dock';
+    dock.id = 'dragDock';
+    var lb = document.createElement('span');
+    lb.className = 'dock-lbl';
+    lb.textContent = '여기에 놓기';
+    dock.appendChild(lb);
+    var cur = row ? dayOf(row) : -1;
+    for(var i = 0; i < cs.length; i++){
+      var d = document.createElement('span');
+      d.className = 'dock-day' + (i === cur ? ' is-now' : '');
+      d.setAttribute('data-dock-day', String(i));
+      d.textContent = labelOf(cs[i], i);
+      dock.appendChild(d);
+    }
+    document.body.appendChild(dock);
+  }
+  function dockHide(){ if(dock && dock.parentNode) dock.parentNode.removeChild(dock); dock = null; }
+  function dockHit(x, y){
+    if(!dock) return -1;
+    var el = document.elementFromPoint(x, y);
+    var b = el && el.closest ? el.closest('[data-dock-day]') : null;
+    if(!b || !dock.contains(b)) return -1;
+    return Number(b.getAttribute('data-dock-day'));
+  }
+  function dockMark(i){
+    if(!dock) return;
+    var bs = dock.querySelectorAll('[data-dock-day]');
+    for(var k = 0; k < bs.length; k++){
+      var on = Number(bs[k].getAttribute('data-dock-day')) === i;
+      if(on) bs[k].classList.add('on'); else bs[k].classList.remove('on');
+    }
+  }
+
+  /* ── 화면 위 안내 문구 · [🔁 날 맞바꾸기] 버튼 ────────────── */
+  function syncUi(){
+    var g = grid();
+    if(!g) return;
+    var panel = g.closest('.panel');
+    var head = panel ? panel.querySelector('.phead') : null;
+    if(!head) return;
+    var hint = head.querySelector('.hint-js');
+    var want = '⠿ 끌어서 옮기기 · ⠿ 톡 누르면 다른 날로 · 🔁 날 맞바꾸기';
+    if(hint && hint.textContent !== want) hint.textContent = want;
+    if(!byId('daySwapBtn')){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'daySwapBtn';
+      b.className = 'day-swap';
+      b.innerHTML = '🔁 <b>날 맞바꾸기</b>';
+      b.title = '두 날의 일정을 통째로 서로 맞바꿉니다';
+      var tabs = byId('dayTabs');
+      if(tabs && tabs.parentNode === head) head.insertBefore(b, tabs);
+      else head.appendChild(b);
+    }
+  }
+
+  /* ── 누름 처리 ────────────────────────────────────────────── */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+
+    if(t.closest('.mv-undo')){
+      e.preventDefault();
+      var tp = byId('jsTip');
+      if(tp) tp.classList.remove('on');
+      if(applyUndo()) note('되돌렸어요', false);
+      return;
+    }
+
+    var db = t.closest('[data-mv-day]');
+    if(db){
+      e.preventDefault();
+      var row = sheetRow;
+      var idx = Number(db.getAttribute('data-mv-day'));
+      closeSheet();
+      sheetRow = null;
+      if(row && document.contains(row)) moveToDay(row, idx, {});
+      else note('내용이 방금 바뀌어서 옮기지 못했어요 · 다시 눌러 주세요', false);
+      return;
+    }
+
+    var nb = t.closest('[data-mv-nudge]');
+    if(nb){
+      e.preventDefault();
+      var r2 = sheetRow;
+      var dir = nb.getAttribute('data-mv-nudge') === 'up' ? -1 : 1;
+      closeSheet();
+      sheetRow = null;
+      if(r2 && document.contains(r2)) nudge(r2, dir);
+      else note('내용이 방금 바뀌어서 옮기지 못했어요 · 다시 눌러 주세요', false);
+      return;
+    }
+
+    if(t.closest('#daySwapBtn')){
+      e.preventDefault();
+      openSwap();
+      return;
+    }
+  }, true);
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeSheet();
+  });
+
+  window.__dpMove = {
+    openMove: openMove,
+    openSwap: openSwap,
+    syncUi: syncUi,
+    dockShow: dockShow,
+    dockHide: dockHide,
+    dockHit: dockHit,
+    dockMark: dockMark,
+    dropOnDay: function(row, idx, undoSnap){
+      if(undoSnap !== undefined) undoHtml = undoSnap || null;
+      return moveToDay(row, idx, {undoHtml: undoSnap || undefined});
+    },
+    setUndo: setUndo,
+    afterDrag: function(row, undoSnap, fromDay){
+      if(undoSnap) undoHtml = undoSnap;
+      var to = dayOf(row);
+      if(fromDay >= 0 && to >= 0 && fromDay !== to){
+        var frm = labelOf(colAt(fromDay), fromDay), dst = labelOf(colAt(to), to);
+        setStatus(frm + ' → ' + dst + ' 옮김 · ' + hhmm());
+        note(frm + ' → ' + dst + '로 옮겼어요', true);
+        return true;
+      }
+      return false;
+    },
+    moveToDay: moveToDay,
+    swapDays: swapDays,
+    dayOf: dayOf,
+    labels: labels
+  };
+
+  /* 이전 안내를 이미 닫은 분에게만, 한 번만 알려 주기 */
+  try{ syncUi(); }catch(e){}
+  try{
+    var HINT_KEY = 'danang-move-hint-v1';
+    if(!localStorage.getItem(HINT_KEY) && localStorage.getItem('danang-plan-tip-v1') === '1'){
+      setTimeout(function(){
+        note('이제 일정을 끌어서 다른 날로 옮길 수 있어요 · 손잡이 ⠿를 톡 누르면 날짜를 고를 수 있어요', false, 7000);
+        try{ localStorage.setItem(HINT_KEY, '1'); }catch(e){}
+      }, 2400);
+    }
+  }catch(e){}
+})();
+</script>
+
 
 <script>
 /* ══════════════════════════════════════════════════════════════════════
