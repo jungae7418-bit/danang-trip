@@ -2297,7 +2297,7 @@
     if(tabView && window.__dpSetDay) window.__dpSetDay(idx);
     flash(row);
     if(tabView){
-      try{ if(row.scrollIntoView) row.scrollIntoView({block: 'nearest'}); }catch(e){}
+      try{ if(row.scrollIntoView) row.scrollIntoView({block: 'center'}); }catch(e){}
     }
     saveNow();
     var to = labelOf(col, idx), frm = from >= 0 ? labelOf(colAt(from), from) : '';
