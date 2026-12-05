@@ -342,6 +342,13 @@
   tr:hover .grip, .grip:focus, .grip:focus-visible{opacity:1}
   .grip:active{cursor:grabbing}
   @media (hover:none){ .grip{opacity:.72} .grip:active{opacity:1} }
+  /* 손가락으로 누르기 쉽게 터치 화면에서는 손잡이를 조금 크게 */
+  @media (hover:none){
+    .grip{width:18px; height:14px; margin-bottom:3px}
+    .grip i:nth-child(1){top:2px}
+    .grip i:nth-child(2){top:6px}
+    .grip i:nth-child(3){top:10px}
+  }
 
   /* 끌고 있는 동안 화면 위에 뜨는 날짜 도크 (모바일 하루씩 보기) */
   .drag-dock{
@@ -2680,10 +2687,15 @@
   try{
     var HINT_KEY = 'danang-move-hint-v1';
     if(!localStorage.getItem(HINT_KEY) && localStorage.getItem('danang-plan-tip-v1') === '1'){
-      setTimeout(function(){
+      var tries = 0;
+      function showHintOnce(){
+        var st = byId('syncTip'), tp = byId('tip');
+        var busyTip = (st && st.classList.contains('on')) || (tp && tp.classList.contains('on'));
+        if(busyTip && tries < 4){ tries++; setTimeout(showHintOnce, 4000); return; }
         note('이제 일정을 끌어서 다른 날로 옮길 수 있어요 · 손잡이 ⠿를 톡 누르면 날짜를 고를 수 있어요', false, 7000);
         try{ localStorage.setItem(HINT_KEY, '1'); }catch(e){}
-      }, 2400);
+      }
+      setTimeout(showHintOnce, 2400);
     }
   }catch(e){}
 })();
