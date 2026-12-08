@@ -2601,7 +2601,8 @@
   /* ── 사진: 계획표에는 작은 썸네일, 원본 화질은 사진마다 따로 보관 ── */
   var PHOTO_API = 'https://jsonstorage.com/';
   var THUMB_CAP = 9000;          /* 계획표 통에 들어가는 썸네일(약 6.7KB) */
-  var FULL_CAP  = 90000;         /* 사진 전용 통 하나에 들어가는 원본(약 67KB) */
+  var FULL_CAP  = 320000;        /* 원본 목표(약 240KB) — 한 장을 여러 통에 나눠 담는다 */
+  var CHUNK     = 85000;         /* 통 하나(100KB)에 들어가는 조각 크기 */
   var photoMem  = {};            /* pid → 원본 dataURL (화면용 기억) */
 
   var IDB_NAME = 'danang-photos', IDB_STORE = 'photos', idbCache = null;
@@ -2642,22 +2643,39 @@
     });
   }
 
-  /* 원본을 사진 전용 통에 올린다 — 실패하면 이 기기에만 보관 */
+  /* 원본을 사진 전용 통에 나눠 올린다 — 실패하면 이 기기에만 보관 */
   function storePhoto(fullUrl, cb){
     var localId = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     function keepLocal(){ idbPut(localId, fullUrl, function(){ cb(localId, ''); }); }
     if(navigator.onLine === false){ keepLocal(); return; }
-    fetch(PHOTO_API, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({v: 1, at: Date.now(), img: fullUrl})
-    }).then(function(r){
-      if(!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function(o){
-      if(!o || !o.id) throw new Error('no id');
-      idbPut(o.id, fullUrl, function(){ cb(o.id, o.key || ''); });
-    }).catch(function(){ keepLocal(); });
+    var b64 = fullUrl.indexOf('data:image/') === 0 ? fullUrl.slice(fullUrl.indexOf(',') + 1) : fullUrl;
+    var parts = [];
+    for(var p = 0; p < b64.length; p += CHUNK) parts.push(b64.slice(p, p + CHUNK));
+    if(!parts.length) parts.push('');
+    var ids = [], keys = [], left = parts.length, failed = false, called = false;
+    function finish(){
+      if(called) return;
+      called = true;
+      if(failed) { keepLocal(); return; }
+      cb(ids.join(','), keys.join(','));
+    }
+    for(var i = 0; i < parts.length; i++){
+      (function(idx){
+        fetch(PHOTO_API, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({v: 1, at: Date.now(), n: parts.length, i: idx, img: parts[idx]})
+        }).then(function(r){
+          if(!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(function(o){
+          if(!o || !o.id) throw new Error('no id');
+          ids[idx] = o.id; keys[idx] = o.key || '';
+        }).catch(function(){ failed = true; }).then(function(){
+          if(--left === 0) finish();
+        });
+      })(i);
+    }
   }
 
   function loadPhoto(pid, pkey, cb){
@@ -2666,14 +2684,23 @@
     idbGet(pid, function(hit){
       if(hit){ photoMem[pid] = hit; return cb(hit); }
       if(pid.charAt(0) === 'l' || !pkey) return cb('');
-      fetch(PHOTO_API + pid + '?t=' + Date.now(), {cache: 'no-store'})
-        .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(o){
-          var src = o && o.img;
-          if(src){ photoMem[pid] = src; idbPut(pid, src); }
-          cb(src || '');
-        })
-        .catch(function(){ cb(''); });
+      var ids = pid.split(','), left = ids.length, bad = false, out = new Array(ids.length);
+      for(var i = 0; i < ids.length; i++){
+        (function(k){
+          fetch(PHOTO_API + ids[k] + '?t=' + Date.now(), {cache: 'no-store'})
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(o){ if(o && typeof o.img === 'string') out[k] = o.img; else bad = true; })
+            .catch(function(){ bad = true; })
+            .then(function(){
+              if(--left) return;
+              if(bad){ cb(''); return; }
+              var full = 'data:image/jpeg;base64,' + out.join('');
+              photoMem[pid] = full;
+              idbPut(pid, full);
+              cb(full);
+            });
+        })(i);
+      }
     });
   }
 
@@ -2691,11 +2718,16 @@
         try{ localStorage.setItem(k, String(now)); }catch(e){}
         loadPhoto(pid, key, function(full){
           if(!full) return;
-          fetch(PHOTO_API + pid, {
-            method: 'PUT',
-            headers: {'Content-Type': 'application/json', 'X-Bin-Key': key},
-            body: JSON.stringify({v: 1, at: Date.now(), img: full})
-          }).catch(function(){});
+          var tids = pid.split(','), tkeys = key.split(',');
+          var b64 = full.slice(full.indexOf(',') + 1);
+          for(var j = 0; j < tids.length; j++){
+            if(!tkeys[j]) continue;
+            fetch(PHOTO_API + tids[j], {
+              method: 'PUT',
+              headers: {'Content-Type': 'application/json', 'X-Bin-Key': tkeys[j]},
+              body: JSON.stringify({v: 1, at: Date.now(), n: tids.length, i: j, img: b64.slice(j * CHUNK, (j + 1) * CHUNK)})
+            }).catch(function(){});
+          }
         });
       })(imgs[i]);
     }
@@ -2712,8 +2744,9 @@
   window.__dpPhotos = {prefetch: prefetchPhotos, touch: touchPhotoBins, load: loadPhoto};
   setTimeout(prefetchPhotos, 2500);
   setTimeout(touchPhotoBins, 5000);
-  function compressImage(file, maxDim, quality, cb, maxChars){
+  function compressImage(file, maxDim, quality, cb, maxChars, minDim){
     var cap = maxChars || 42000;
+    var floorDim = minDim || 150;
     var fr = new FileReader();
     fr.onload = function(){
       var img = new Image();
@@ -2726,15 +2759,14 @@
         var out = '';
         var scale = 1;
         var q = quality;
-        for(var tries = 0; tries < 10; tries++){
-          var cv = drawScaled(img, w * scale, h * scale);
-          out = encodeCanvas(cv, q);
+        for(var tries = 0; tries < 16; tries++){
+          out = encodeCanvas(drawScaled(img, w * scale, h * scale), q);
           if(!out) break;
           if(out.length <= cap) break;
-          /* 화질(압축률)을 먼저 낮추고, 그것으로 모자랄 때만 해상도를 줄인다 */
-          if(q > 0.56) q = Math.max(0.56, q - 0.06);
-          else scale = scale * 0.82;
-          if(w * scale < 240) break;
+          /* 화질은 어느 선까지만 낮추고, 그 뒤엔 해상도를 줄인다 */
+          if(q > 0.62) q = Math.max(0.62, q - 0.06);
+          else scale = scale * 0.8;
+          if(Math.min(w, h) * scale < floorDim) break;
         }
         cb(out);
       };
@@ -2794,14 +2826,14 @@
         var f = list[idx++];
         compressImage(f, 340, 0.72, function(thumb){
           if(!thumb){ next(); return; }
-          compressImage(f, 1400, 0.86, function(full){
+          compressImage(f, 1600, 0.85, function(full){
             if(!full){ addPhotoToCol(col, thumb, '', ''); next(); return; }
             storePhoto(full, function(pid, pkey){
               addPhotoToCol(col, thumb, pid, pkey);
               next();
             });
-          }, FULL_CAP);
-        }, THUMB_CAP);
+          }, FULL_CAP, 400);
+        }, THUMB_CAP, 150);
       }
       next();
     });
@@ -2835,7 +2867,11 @@
           var dp = im.getAttribute('data-pid'), dk = im.getAttribute('data-pkey') || '';
           photoMem[dp] = null;
           idbDel(dp);
-          if(dk){ fetch(PHOTO_API + dp, {method: 'DELETE', headers: {'X-Bin-Key': dk}}).catch(function(){}); }
+          var dids = dp.split(','), dkeys = dk.split(',');
+          for(var di = 0; di < dids.length; di++){
+            if(!dkeys[di]) continue;
+            fetch(PHOTO_API + dids[di], {method: 'DELETE', headers: {'X-Bin-Key': dkeys[di]}}).catch(function(){});
+          }
         }
         box.removeChild(fig);
         if(!box.children.length && box.parentNode) box.parentNode.removeChild(box);
