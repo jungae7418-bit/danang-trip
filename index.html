@@ -2598,12 +2598,13 @@
     ctx.drawImage(img, 0, 0, cv.width, cv.height);
     return cv;
   }
-  /* ── 사진: 계획표에는 작은 썸네일, 원본 화질은 사진마다 따로 보관 ── */
+  /* ── 사진: 계획표에는 아주 작은 표시만, 진짜 화질은 사진마다 따로 보관 ── */
   var PHOTO_API = 'https://jsonstorage.com/';
-  var THUMB_CAP = 9000;          /* 계획표 통에 들어가는 썸네일(약 6.7KB) */
-  var FULL_CAP  = 320000;        /* 원본 목표(약 240KB) — 한 장을 여러 통에 나눠 담는다 */
+  var TINY_CAP  = 1800;          /* 계획표 통에 들어가는 초소형 표시(약 1.3KB) */
+  var VIEW_CAP  = 14000;         /* 사진 통에 같이 넣는 화면용 썸네일(약 10KB) */
+  var FULL_CAP  = 480000;        /* 원본 목표(약 360KB) — 한 장을 여러 통에 나눠 담는다 */
   var CHUNK     = 85000;         /* 통 하나(100KB)에 들어가는 조각 크기 */
-  var photoMem  = {};            /* pid → 원본 dataURL (화면용 기억) */
+  var photoMem  = {};            /* pid → {full, view} (화면용 기억) */
 
   var IDB_NAME = 'danang-photos', IDB_STORE = 'photos', idbCache = null;
   function withIDB(cb){
@@ -2644,7 +2645,7 @@
   }
 
   /* 원본을 사진 전용 통에 나눠 올린다 — 실패하면 이 기기에만 보관 */
-  function storePhoto(fullUrl, cb){
+  function storePhoto(fullUrl, viewUrl, cb){
     var localId = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     function keepLocal(){ idbPut(localId, fullUrl, function(){ cb(localId, ''); }); }
     if(navigator.onLine === false){ keepLocal(); return; }
@@ -2656,15 +2657,17 @@
     function finish(){
       if(called) return;
       called = true;
-      if(failed) { keepLocal(); return; }
+      if(failed){ keepLocal(); return; }
       cb(ids.join(','), keys.join(','));
     }
     for(var i = 0; i < parts.length; i++){
       (function(idx){
+        var payload = {v: 1, at: Date.now(), n: parts.length, i: idx, img: parts[idx]};
+        if(idx === 0 && viewUrl) payload.t = viewUrl;   /* 0번 조각에 화면용 썸네일 동봉 */
         fetch(PHOTO_API, {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({v: 1, at: Date.now(), n: parts.length, i: idx, img: parts[idx]})
+          body: JSON.stringify(payload)
         }).then(function(r){
           if(!r.ok) throw new Error('HTTP ' + r.status);
           return r.json();
@@ -2678,24 +2681,57 @@
     }
   }
 
+  function cachePhoto(pid, part, full, view){
+    var rec = photoMem[pid] || {};
+    if(typeof part === 'number' && part >= 0){ if(!rec.parts) rec.parts = []; rec.parts[part] = true; }
+    if(full) rec.full = full;
+    if(view) rec.view = view;
+    photoMem[pid] = rec;
+  }
+
+  /* 화면용 썸네일만 먼저 받아 온다(0번 조각에 동봉돼 있음) */
+  function loadPhotoView(pid, pkey, cb){
+    if(!pid) return cb('');
+    var rec = photoMem[pid];
+    if(rec && rec.view) return cb(rec.view);
+    if(pid.charAt(0) === 'l' || !pkey) return cb('');
+    var ids = pid.split(','), keys = pkey.split(',');
+    if(!ids[0]) return cb('');
+    idbGet('v:' + ids[0], function(hit){
+      if(hit){ cachePhoto(pid, -1, '', hit); return cb(hit); }
+      fetch(PHOTO_API + ids[0] + '?t=' + Date.now(), {cache: 'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(o){
+          var t = o && o.t;
+          if(t){ cachePhoto(pid, -1, '', t); idbPut('v:' + ids[0], t); }
+          cb(t || '');
+        })
+        .catch(function(){ cb(''); });
+    });
+  }
+
   function loadPhoto(pid, pkey, cb){
     if(!pid) return cb('');
-    if(photoMem[pid]) return cb(photoMem[pid]);
+    var rec0 = photoMem[pid];
+    if(rec0 && rec0.full) return cb(rec0.full);
+    if(pid.charAt(0) === 'l' || !pkey) return cb('');
     idbGet(pid, function(hit){
-      if(hit){ photoMem[pid] = hit; return cb(hit); }
-      if(pid.charAt(0) === 'l' || !pkey) return cb('');
+      if(hit){ cachePhoto(pid, -1, hit, ''); return cb(hit); }
       var ids = pid.split(','), left = ids.length, bad = false, out = new Array(ids.length);
       for(var i = 0; i < ids.length; i++){
         (function(k){
           fetch(PHOTO_API + ids[k] + '?t=' + Date.now(), {cache: 'no-store'})
             .then(function(r){ return r.ok ? r.json() : null; })
-            .then(function(o){ if(o && typeof o.img === 'string') out[k] = o.img; else bad = true; })
+            .then(function(o){
+              if(o && typeof o.img === 'string'){ out[k] = o.img; if(k === 0 && o.t) cachePhoto(pid, -1, '', o.t); }
+              else bad = true;
+            })
             .catch(function(){ bad = true; })
             .then(function(){
               if(--left) return;
               if(bad){ cb(''); return; }
               var full = 'data:image/jpeg;base64,' + out.join('');
-              photoMem[pid] = full;
+              cachePhoto(pid, -1, full, '');
               idbPut(pid, full);
               cb(full);
             });
@@ -2720,12 +2756,15 @@
           if(!full) return;
           var tids = pid.split(','), tkeys = key.split(',');
           var b64 = full.slice(full.indexOf(',') + 1);
+          var view = (photoMem[pid] && photoMem[pid].view) || '';
           for(var j = 0; j < tids.length; j++){
             if(!tkeys[j]) continue;
+            var payload = {v: 1, at: Date.now(), n: tids.length, i: j, img: b64.slice(j * CHUNK, (j + 1) * CHUNK)};
+            if(j === 0 && view) payload.t = view;
             fetch(PHOTO_API + tids[j], {
               method: 'PUT',
               headers: {'Content-Type': 'application/json', 'X-Bin-Key': tkeys[j]},
-              body: JSON.stringify({v: 1, at: Date.now(), n: tids.length, i: j, img: b64.slice(j * CHUNK, (j + 1) * CHUNK)})
+              body: JSON.stringify(payload)
             }).catch(function(){});
           }
         });
@@ -2733,12 +2772,18 @@
     }
   }
 
-  /* 화면을 열 때 원본을 미리 받아 둔다(여행지에서 오프라도 바로 보이게) */
+  /* 화면을 열 때: 작은 표시를 진짜 썸네일로 바꾸고 원본도 미리 받아 둔다 */
   function prefetchPhotos(){
     var imgs = document.querySelectorAll('#app .photo-item img[data-pid]');
-    var n = Math.min(imgs.length, 12);
+    var n = Math.min(imgs.length, 16);
     for(var i = 0; i < n; i++){
-      loadPhoto(imgs[i].getAttribute('data-pid'), imgs[i].getAttribute('data-pkey') || '', function(){});
+      (function(im){
+        var pid = im.getAttribute('data-pid'), pkey = im.getAttribute('data-pkey') || '';
+        loadPhotoView(pid, pkey, function(view){
+          if(view && view.length > (im.getAttribute('src') || '').length){ im.src = view; }
+        });
+        loadPhoto(pid, pkey, function(){});
+      })(imgs[i]);
     }
   }
   window.__dpPhotos = {prefetch: prefetchPhotos, touch: touchPhotoBins, load: loadPhoto};
@@ -2824,16 +2869,18 @@
           return;
         }
         var f = list[idx++];
-        compressImage(f, 340, 0.72, function(thumb){
-          if(!thumb){ next(); return; }
-          compressImage(f, 1600, 0.85, function(full){
-            if(!full){ addPhotoToCol(col, thumb, '', ''); next(); return; }
-            storePhoto(full, function(pid, pkey){
-              addPhotoToCol(col, thumb, pid, pkey);
-              next();
-            });
-          }, FULL_CAP, 400);
-        }, THUMB_CAP, 150);
+        compressImage(f, 150, 0.55, function(tiny){
+          if(!tiny){ next(); return; }
+          compressImage(f, 420, 0.72, function(view){
+            compressImage(f, 1600, 0.86, function(full){
+              if(!full || !view){ addPhotoToCol(col, tiny, '', ''); next(); return; }
+              storePhoto(full, view, function(pid, pkey){
+                addPhotoToCol(col, tiny, pid, pkey);
+                next();
+              });
+            }, FULL_CAP, 400);
+          }, VIEW_CAP, 200);
+        }, TINY_CAP, 90);
       }
       next();
     });
