@@ -489,9 +489,18 @@
   .add.photo-btn:active{background:#f5efe4}
   .day-photos{display:grid; grid-template-columns:repeat(auto-fill, minmax(90px, 1fr)); gap:6px; margin-top:8px}
   .day-links{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
-  #costTable thead th:nth-child(1){width:44% !important}
-  #costTable thead th:nth-child(2){width:16% !important; min-width:74px}
+  #costTable thead th:nth-child(1){width:42% !important}
+  #costTable thead th:nth-child(2){width:20% !important; min-width:98px}
   #costTable thead th:nth-child(3){width:auto !important}
+  .amt-wrap{display:flex; align-items:center; gap:3px}
+  .amt-wrap input.amount{flex:1; min-width:0}
+  .cur-btn{
+    flex:none; padding:2px 5px; border:1px solid #d5e2e4; border-radius:4px;
+    background:#f3f7f8; color:#2b636b; font-size:10px; font-weight:700;
+    cursor:pointer; line-height:1.2;
+  }
+  .cur-btn[data-cur="VND"]{background:#fff4e6; border-color:#f0cfa0; color:#9a5b13}
+  .cur-btn[data-cur="USD"]{background:#eef6ff; border-color:#bcd7f7; color:#1d5fa7}
   tr.cost-sep td{background:#f3f7f8; border-top:1.5px solid #d5e2e4; border-bottom:1.5px solid #d5e2e4; padding:5px 8px}
   tr.cost-sep td.act{background:#f3f7f8; padding:4px 0}
   tr.cost-sep .sep-ed{font-weight:700; font-size:11.5px; color:#2b636b}
@@ -1218,9 +1227,26 @@
   function recalcCost(){
     var t = document.getElementById('costTable');
     if(!t) return;
-    var sum = 0;
-    Array.prototype.forEach.call(t.querySelectorAll('tbody input.amount'), function(i){ sum += parseAmt(i.value); });
-    setText('costTotal', comma(sum) + ' 원');
+    var sumKrw = 0, krwRaw = 0, vndRaw = 0, usdRaw = 0;
+    Array.prototype.forEach.call(t.querySelectorAll('tbody tr:not(.cost-sep)'), function(tr){
+      var inp = tr.querySelector('input.amount');
+      if(!inp) return;
+      var v = parseAmt(inp.value);
+      var btn = tr.querySelector('.cur-btn');
+      var cur = btn ? (btn.getAttribute('data-cur') || 'KRW') : 'KRW';
+      if(cur === 'VND'){ vndRaw += v; sumKrw += v * 0.0517; }
+      else if(cur === 'USD'){ usdRaw += v; sumKrw += v * 1400; }
+      else { krwRaw += v; sumKrw += v; }
+    });
+    setText('costTotal', comma(Math.round(sumKrw)) + ' 원');
+    var note = t.querySelector('tfoot tr td:last-child');
+    if(note){
+      var parts = [];
+      if(krwRaw) parts.push('₩' + comma(krwRaw));
+      if(vndRaw) parts.push('₫' + comma(vndRaw));
+      if(usdRaw) parts.push('$' + comma(usdRaw));
+      note.textContent = (parts.length ? parts.join(' + ') + ' · ' : '') + '100동=5.17원 · $1=1,400원';
+    }
   }
   function recalcShop(){
     var t = document.getElementById('shopTable');
@@ -1462,9 +1488,33 @@
     sepBtn.textContent = '📅 구분선 추가';
     wrap.appendChild(sepBtn);
   }
+  function ensureCostCurUI(root){
+    var ct = (root || document).querySelector('#costTable');
+    if(!ct) return;
+    var rows = ct.querySelectorAll('tbody tr:not(.cost-sep)');
+    for(var i = 0; i < rows.length; i++){
+      var tr = rows[i];
+      if(tr.querySelector('.cur-btn')) continue;
+      var inp = tr.querySelector('input.amount');
+      if(!inp || !inp.parentNode) continue;
+      var wrap = document.createElement('div');
+      wrap.className = 'amt-wrap';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      var cb = document.createElement('button');
+      cb.type = 'button';
+      cb.className = 'cur-btn';
+      cb.setAttribute('data-action', 'cycle-cur');
+      cb.setAttribute('data-cur', 'KRW');
+      cb.title = '눌러서 통화 바꾸기 (원 / 동 / $)';
+      cb.textContent = '원';
+      wrap.appendChild(cb);
+    }
+  }
   repairNotes(app);
   ensurePhotoUI(app);
   ensureCostSepUI(app);
+  ensureCostCurUI(app);
 
   /* 복원 후에는 새로 만들어진 노드를 다시 잡는다 */
   grid = document.getElementById('dayGrid');
@@ -1488,6 +1538,9 @@
     Array.prototype.forEach.call(tr.querySelectorAll('.diff'), function(c){ c.textContent = '—'; c.className = 'diff'; });
     Array.prototype.forEach.call(tr.querySelectorAll('input'), function(i){
       if(i.type === 'checkbox') i.checked = false; else i.value = '';
+    });
+    Array.prototype.forEach.call(tr.querySelectorAll('.cur-btn'), function(b){
+      b.setAttribute('data-cur', 'KRW'); b.textContent = '원';
     });
   }
   function addRow(btn){
@@ -1597,6 +1650,16 @@
     var act = btn.getAttribute('data-action');
     if(act === 'add-row'){ e.preventDefault(); addRow(btn); }
     else if(act === 'add-cost-sep'){ e.preventDefault(); addCostSep(btn); }
+    else if(act === 'cycle-cur'){
+      e.preventDefault();
+      var cur = btn.getAttribute('data-cur') || 'KRW';
+      var next = cur === 'KRW' ? 'VND' : (cur === 'VND' ? 'USD' : 'KRW');
+      var lbl = next === 'KRW' ? '원' : (next === 'VND' ? '동' : '$');
+      btn.setAttribute('data-cur', next);
+      btn.textContent = lbl;
+      recalcCost();
+      save(false);
+    }
     else if(act === 'del-row'){ e.preventDefault(); delRow(btn); }
     else if(act === 'add-chk'){ e.preventDefault(); addChk(btn); }
     else if(act === 'del-li'){ e.preventDefault(); delLi(btn); }
@@ -1665,6 +1728,7 @@
     repairNotes(app);
     ensurePhotoUI(app);
     ensureCostSepUI(app);
+    ensureCostCurUI(app);
     recalcAll();
     syncView();
   };
@@ -3635,7 +3699,7 @@
     if(!t || !t.closest) return;
     if(t.closest('[data-action="save"], [data-action="print"]')){ flushNow(); return; }
     /* 행·항목 추가/삭제·보기 전환은 input 이벤트가 없으므로 여기서도 올리기 예약 */
-    if(t.closest('[data-action="add-row"], [data-action="add-cost-sep"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"], [data-action="add-link"], [data-action="add-col-link"], [data-action="del-link"]')) queue();
+    if(t.closest('[data-action="add-row"], [data-action="add-cost-sep"], [data-action="cycle-cur"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"], [data-action="add-link"], [data-action="add-col-link"], [data-action="del-link"]')) queue();
   }, true);
 
   /* 초기화 — 이 기기와 클라우드를 함께 비운다(기존 초기화 버튼을 여기서 처리) */
