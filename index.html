@@ -2572,7 +2572,46 @@
     return photoModal;
   }
 
-  function compressImage(file, maxDim, quality, cb){
+  /* ── 사진 압축 (WebP 우선 · 화질 중심) ───────────────────── */
+  var PLAN_LIMIT = 99000;          /* 클라우드 통 한도(100KB)와 같은 값 */
+  var WEBP_OK = null;
+  function canWebp(){
+    if(WEBP_OK !== null) return WEBP_OK;
+    try{
+      var c = document.createElement('canvas'); c.width = 1; c.height = 1;
+      WEBP_OK = c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+    }catch(e){ WEBP_OK = false; }
+    return WEBP_OK;
+  }
+  function encodeCanvas(cv, q){
+    var s = '';
+    try{
+      if(canWebp()) s = cv.toDataURL('image/webp', q);
+      if(!s || s.indexOf('data:image/') !== 0) s = cv.toDataURL('image/jpeg', q);
+    }catch(e){
+      try{ s = cv.toDataURL('image/jpeg', q); }catch(e2){ s = ''; }
+    }
+    return s;
+  }
+  function drawScaled(img, w, h){
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w));
+    cv.height = Math.max(1, Math.round(h));
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    return cv;
+  }
+  /* 지금 이미 들어 있는 사진들이 차지한 만큼을 빼고, 새 사진 한 장에 쓸 수 있는 한도 */
+  function photoCap(){
+    var imgs = document.querySelectorAll('#app .photo-item img');
+    var used = 0;
+    for(var i = 0; i < imgs.length; i++) used += (imgs[i].getAttribute('src') || '').length;
+    var room = Math.floor(PLAN_LIMIT * 0.92) - used;
+    return Math.max(30000, Math.min(80000, room));
+  }
+  function compressImage(file, maxDim, quality, cb, maxChars){
+    var cap = maxChars || 42000;
     var fr = new FileReader();
     fr.onload = function(){
       var img = new Image();
@@ -2582,20 +2621,18 @@
           if(w >= h){ h = Math.round(h * maxDim / w); w = maxDim; }
           else { w = Math.round(w * maxDim / h); h = maxDim; }
         }
-        var cv = document.createElement('canvas');
-        var ctx = cv.getContext('2d');
         var out = '';
         var scale = 1;
         var q = quality;
-        for(var tries = 0; tries < 5; tries++){
-          cv.width = Math.max(1, Math.round(w * scale));
-          cv.height = Math.max(1, Math.round(h * scale));
-          ctx.clearRect(0, 0, cv.width, cv.height);
-          ctx.drawImage(img, 0, 0, cv.width, cv.height);
-          try{ out = cv.toDataURL('image/jpeg', q); }catch(e){ out = String(fr.result || ''); break; }
-          if(out.length <= 26000) break;
-          q = Math.max(0.32, q - 0.12);
-          scale = scale * 0.82;
+        for(var tries = 0; tries < 10; tries++){
+          var cv = drawScaled(img, w * scale, h * scale);
+          out = encodeCanvas(cv, q);
+          if(!out) break;
+          if(out.length <= cap) break;
+          /* 화질(압축률)을 먼저 낮추고, 그것으로 모자랄 때만 해상도를 줄인다 */
+          if(q > 0.56) q = Math.max(0.56, q - 0.06);
+          else scale = scale * 0.8;
+          if(w * scale < 240) break;
         }
         cb(out);
       };
@@ -2650,10 +2687,10 @@
           return;
         }
         var f = list[idx++];
-        compressImage(f, 520, 0.68, function(url){
+        compressImage(f, 1080, 0.86, function(url){
           if(url) addPhotoToCol(col, url);
           next();
-        });
+        }, photoCap());
       }
       next();
     });
@@ -3656,6 +3693,76 @@
     return new Response(ds.readable).text();
   }
 
+  /* ── 사진이 많아 통이 넘칠 때: 큰 사진부터 화질을 줄여 맞춘다 ── */
+  var WEBP_OK2 = null;
+  function canWebp2(){
+    if(WEBP_OK2 !== null) return WEBP_OK2;
+    try{
+      var c = document.createElement('canvas'); c.width = 1; c.height = 1;
+      WEBP_OK2 = c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+    }catch(e){ WEBP_OK2 = false; }
+    return WEBP_OK2;
+  }
+  function encCanvas2(cv, q){
+    var s = '';
+    try{
+      if(canWebp2()) s = cv.toDataURL('image/webp', q);
+      if(!s || s.indexOf('data:image/') !== 0) s = cv.toDataURL('image/jpeg', q);
+    }catch(e){
+      try{ s = cv.toDataURL('image/jpeg', q); }catch(e2){ s = ''; }
+    }
+    return s;
+  }
+  function resampleSrc(src, scale, q, cb){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var w = Math.max(1, Math.round((img.width || 1) * scale));
+        var h = Math.max(1, Math.round((img.height || 1) * scale));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(encCanvas2(cv, q));
+      }catch(e){ cb(''); }
+    };
+    img.onerror = function(){ cb(''); };
+    img.src = src;
+  }
+  function shrinkOnePhoto(){
+    var imgs = Array.prototype.slice.call(app.querySelectorAll('.photo-item img'));
+    if(!imgs.length) return Promise.resolve(false);
+    imgs.sort(function(a, b){
+      return (b.getAttribute('src') || '').length - (a.getAttribute('src') || '').length;
+    });
+    var im = imgs[0];
+    var src = im.getAttribute('src') || '';
+    if(src.length < 9000) return Promise.resolve(false);   /* 더 줄일 게 없다 */
+    return new Promise(function(resolve){
+      resampleSrc(src, 0.78, 0.7, function(out){
+        if(out && out.length < src.length){ im.setAttribute('src', out); resolve(true); }
+        else resolve(false);
+      });
+    });
+  }
+  /* 통에 들어갈 때까지: 넘치면 큰 사진부터 화질을 줄이고 다시 센다 */
+  var shrinkNote = false;
+  function packTry(at, pass){
+    var html = snapshotHtml().replace(/\s(?:ed-active|drag-src|just-moved)(?=["\s]|$)/g, '');
+    return gzipText(html).then(function(gz){
+      var body = gz ? JSON.stringify({v: 2, updatedAt: at, gz: gz})
+                    : JSON.stringify({v: 1, updatedAt: at, data: html});
+      if(byteLen(body) <= MAX_BYTES) return {html: html, body: body, over: false};
+      if(pass >= 14) return {html: html, body: body, over: true};
+      return shrinkOnePhoto().then(function(done){
+        if(!done) return {html: html, body: body, over: true};
+        shrinkNote = true;
+        return packTry(at, pass + 1);
+      });
+    });
+  }
+
   /* ── 클라우드에 올리기 ────────────────────────────────────── */
   function push(sameAt){
     if(!cfg || !app || gone) return;
@@ -3666,25 +3773,30 @@
     if(inflight){ again = true; dbg('push skip(inflight)'); return; }
     inflight = true;
     setChip('saving', '⏳ 저장 중...');
-    gzipText(html).then(function(gz){
-      var body = gz ? JSON.stringify({v: 2, updatedAt: at, gz: gz})
-                    : JSON.stringify({v: 1, updatedAt: at, data: html});
-      if(byteLen(body) > MAX_BYTES){
+    shrinkNote = false;
+    packTry(at, 0).then(function(pack){
+      if(!pack || pack.over){
+        dbg('push over');
         setChip('off', '⚠️ 용량 초과 · 이 기기에만 저장');
         return null;
       }
-      dbg('push at=' + at + ' bytes=' + byteLen(body) + (gz ? ' gz' : ' raw'));
+      dbg('push at=' + at + ' bytes=' + byteLen(pack.body) + (pack.body.indexOf('"gz"') >= 0 ? ' gz' : ' raw'));
       return fetch(API + cfg.id, {
         method: 'PUT',
         headers: {'Content-Type': 'application/json', 'X-Bin-Key': cfg.key},
-        body: body
+        body: pack.body
       }).then(function(r){
         if(!r.ok) throw new Error('HTTP ' + r.status);
         lastAt = at;
-        lastPushed = html;
+        lastPushed = pack.html;
         saveMeta();
         dbg('push ok');
         setChip('ok', '☁️ 동기화됨 · ' + hhmm());
+        if(shrinkNote){
+          shrinkNote = false;
+          try{ localStorage.setItem(LS_KEY, snapshotHtml()); }catch(e){}
+          say('<b>사진이 많아 화질을 조금 낮춰 저장했어요</b>사진 수를 줄이면 더 선명하게 보관할 수 있어요.', 3800);
+        }
       });
     }).catch(function(err){
       var tag = (err && err.message) ? ' ' + String(err.message).slice(0, 16) : '';
