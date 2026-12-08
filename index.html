@@ -492,6 +492,10 @@
   #costTable thead th:nth-child(1){width:42% !important}
   #costTable thead th:nth-child(2){width:20% !important; min-width:98px}
   #costTable thead th:nth-child(3){width:auto !important}
+  #shopTable thead th:nth-child(3){width:20% !important; min-width:96px}
+  #budgetTable thead th:nth-child(3),
+  #budgetTable thead th:nth-child(4){width:16% !important; min-width:86px}
+  .sub-vnd{display:block; font-size:10px; font-weight:600; color:#9a5b13; margin-top:2px}
   .amt-wrap{display:flex; align-items:center; gap:3px}
   .amt-wrap input.amount{flex:1; min-width:0}
   .cur-btn{
@@ -1223,6 +1227,26 @@
   function comma(n){ return Number(n).toLocaleString('ko-KR'); }
   function setText(id, txt){ var el = document.getElementById(id); if(el) el.textContent = txt; }
 
+  function toKrw(v, cur){
+    if(cur === 'VND') return v * 0.0517;
+    if(cur === 'USD') return v * 1400;
+    return v;
+  }
+  function fmtManDong(vnd){
+    if(!vnd || vnd <= 0) return '0동';
+    if(vnd >= 10000){
+      var m = Math.round(vnd / 1000) / 10;
+      return (m % 1 === 0 ? comma(m) : m.toLocaleString('ko-KR', {maximumFractionDigits:1})) + '만동';
+    }
+    return comma(Math.round(vnd)) + '동';
+  }
+  function setTotalWithVnd(id, krw, vnd){
+    var el = document.getElementById(id);
+    if(!el) return;
+    var totVnd = vnd > 0 && Math.round(krw) === Math.round(vnd * 0.0517) ? vnd : (krw / 0.0517);
+    el.innerHTML = comma(Math.round(krw)) + ' 원' +
+      (krw > 0 ? '<span class="sub-vnd">≈ ' + fmtManDong(totVnd) + '</span>' : '');
+  }
   /* ── 합계 계산 ── */
   function recalcCost(){
     var t = document.getElementById('costTable');
@@ -1234,16 +1258,16 @@
       var v = parseAmt(inp.value);
       var btn = tr.querySelector('.cur-btn');
       var cur = btn ? (btn.getAttribute('data-cur') || 'KRW') : 'KRW';
-      if(cur === 'VND'){ vndRaw += v; sumKrw += v * 0.0517; }
-      else if(cur === 'USD'){ usdRaw += v; sumKrw += v * 1400; }
+      if(cur === 'VND'){ vndRaw += v; sumKrw += toKrw(v, 'VND'); }
+      else if(cur === 'USD'){ usdRaw += v; sumKrw += toKrw(v, 'USD'); }
       else { krwRaw += v; sumKrw += v; }
     });
-    setText('costTotal', comma(Math.round(sumKrw)) + ' 원');
+    setTotalWithVnd('costTotal', sumKrw, vndRaw);
     var note = t.querySelector('tfoot tr td:last-child');
     if(note){
       var parts = [];
       if(krwRaw) parts.push('₩' + comma(krwRaw));
-      if(vndRaw) parts.push('₫' + comma(vndRaw));
+      if(vndRaw) parts.push(fmtManDong(vndRaw) + ' (' + comma(vndRaw) + '동)');
       if(usdRaw) parts.push('$' + comma(usdRaw));
       note.textContent = (parts.length ? parts.join(' + ') + ' · ' : '') + '100동=5.17원 · $1=1,400원';
     }
@@ -1251,34 +1275,61 @@
   function recalcShop(){
     var t = document.getElementById('shopTable');
     if(!t) return;
-    var sum = 0;
-    Array.prototype.forEach.call(t.querySelectorAll('tbody input.amount'), function(i){ sum += parseAmt(i.value); });
-    setText('shopTotal', comma(sum) + ' 원');
+    var sumKrw = 0, krwRaw = 0, vndRaw = 0, usdRaw = 0;
+    Array.prototype.forEach.call(t.querySelectorAll('tbody tr:not(.cost-sep)'), function(tr){
+      var inp = tr.querySelector('input.amount');
+      if(!inp) return;
+      var v = parseAmt(inp.value);
+      var btn = tr.querySelector('.cur-btn');
+      var cur = btn ? (btn.getAttribute('data-cur') || 'KRW') : 'KRW';
+      if(cur === 'VND'){ vndRaw += v; sumKrw += toKrw(v, 'VND'); }
+      else if(cur === 'USD'){ usdRaw += v; sumKrw += toKrw(v, 'USD'); }
+      else { krwRaw += v; sumKrw += v; }
+    });
+    setTotalWithVnd('shopTotal', sumKrw, vndRaw);
+    var noteCell = t.querySelector('tfoot tr td:nth-child(5)');
+    if(noteCell){
+      var parts = [];
+      if(krwRaw) parts.push('₩' + comma(krwRaw));
+      if(vndRaw) parts.push(fmtManDong(vndRaw));
+      if(usdRaw) parts.push('$' + comma(usdRaw));
+      noteCell.style.fontSize = '10px';
+      noteCell.style.color = '#7e8e90';
+      noteCell.textContent = parts.join(' + ');
+    }
   }
   function recalcBudget(){
     var t = document.getElementById('budgetTable');
     if(!t) return;
-    var tb = 0, ta = 0;
-    Array.prototype.forEach.call(t.querySelectorAll('tbody tr'), function(tr){
+    var tb = 0, ta = 0, vb = 0, va = 0;
+    Array.prototype.forEach.call(t.querySelectorAll('tbody tr:not(.cost-sep)'), function(tr){
       var bi = tr.querySelector('input.budget');
       var ai = tr.querySelector('input.actual');
-      var bv = bi ? parseAmt(bi.value) : 0;
-      var av = ai ? parseAmt(ai.value) : 0;
+      var bBtn = bi && bi.parentElement ? bi.parentElement.querySelector('.cur-btn') : null;
+      var aBtn = ai && ai.parentElement ? ai.parentElement.querySelector('.cur-btn') : null;
+      var bCur = bBtn ? (bBtn.getAttribute('data-cur') || 'KRW') : 'KRW';
+      var aCur = aBtn ? (aBtn.getAttribute('data-cur') || 'KRW') : 'KRW';
+      var bvRaw = bi ? parseAmt(bi.value) : 0;
+      var avRaw = ai ? parseAmt(ai.value) : 0;
+      var bv = toKrw(bvRaw, bCur);
+      var av = toKrw(avRaw, aCur);
+      if(bCur === 'VND') vb += bvRaw;
+      if(aCur === 'VND') va += avRaw;
       tb += bv; ta += av;
       var d = tr.querySelector('.diff');
       if(d){
         if(bv === 0 && av === 0){ d.textContent = '—'; d.className = 'diff'; }
         else if(av === 0){ d.textContent = '예정'; d.className = 'diff'; }
         else {
-          var diff = bv - av;
+          var diff = Math.round(bv - av);
           d.textContent = (diff < 0 ? '-' : '') + comma(Math.abs(diff));
           d.className = 'diff' + (diff < 0 ? ' over' : '');
         }
       }
     });
-    setText('budgetTotalBudget', comma(tb) + ' 원');
-    setText('budgetTotalActual', comma(ta) + ' 원');
-    var rem = tb - ta, txt;
+    setTotalWithVnd('budgetTotalBudget', tb, vb);
+    setTotalWithVnd('budgetTotalActual', ta, va);
+    var rem = Math.round(tb - ta), txt;
     if(tb === 0 && ta === 0){ txt = '—'; }
     else if(ta === 0){ txt = '남은 예산 ' + comma(rem) + ' 원'; }
     else { txt = (rem < 0 ? '초과 ' : '남음 ') + comma(Math.abs(rem)) + ' 원'; }
@@ -1468,47 +1519,68 @@
     }
   }
   function ensureCostSepUI(root){
-    var ct = (root || document).querySelector('#costTable');
-    if(!ct) return;
-    var sec = ct.closest('section');
-    if(!sec || sec.querySelector('[data-action="add-cost-sep"]')) return;
-    var addBtn = sec.querySelector('[data-action="add-row"]');
-    if(!addBtn) return;
-    var wrap = addBtn.parentElement;
-    if(!wrap || !wrap.classList.contains('cost-actions')){
-      wrap = document.createElement('div');
-      wrap.className = 'cost-actions';
-      addBtn.parentNode.insertBefore(wrap, addBtn);
-      wrap.appendChild(addBtn);
+    var ids = ['costTable', 'shopTable', 'budgetTable'];
+    for(var k = 0; k < ids.length; k++){
+      var tbl = (root || document).querySelector('#' + ids[k]);
+      if(!tbl) continue;
+      var scroll = tbl.closest('.scroll');
+      var btn = null;
+      if(scroll && scroll.nextElementSibling && scroll.nextElementSibling.matches('[data-action="add-row"], .cost-actions')){
+        btn = scroll.nextElementSibling;
+      }
+      if(!btn) continue;
+      if(btn.classList.contains('cost-actions')){
+        if(btn.querySelector('[data-action="add-cost-sep"]')) continue;
+        var sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'add';
+        sb.setAttribute('data-action', 'add-cost-sep');
+        sb.setAttribute('data-target-table', ids[k]);
+        sb.textContent = '📅 구분선 추가';
+        btn.appendChild(sb);
+      } else {
+        var wrap = document.createElement('div');
+        wrap.className = 'cost-actions';
+        btn.parentNode.insertBefore(wrap, btn);
+        wrap.appendChild(btn);
+        var sepBtn = document.createElement('button');
+        sepBtn.type = 'button';
+        sepBtn.className = 'add';
+        sepBtn.setAttribute('data-action', 'add-cost-sep');
+        sepBtn.setAttribute('data-target-table', ids[k]);
+        sepBtn.textContent = '📅 구분선 추가';
+        wrap.appendChild(sepBtn);
+      }
     }
-    var sepBtn = document.createElement('button');
-    sepBtn.type = 'button';
-    sepBtn.className = 'add';
-    sepBtn.setAttribute('data-action', 'add-cost-sep');
-    sepBtn.textContent = '📅 구분선 추가';
-    wrap.appendChild(sepBtn);
+  }
+  function wrapAmtWithCur(inp){
+    if(!inp || !inp.parentNode || inp.parentNode.classList.contains('amt-wrap')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'amt-wrap';
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+    var cb = document.createElement('button');
+    cb.type = 'button';
+    cb.className = 'cur-btn';
+    cb.setAttribute('data-action', 'cycle-cur');
+    cb.setAttribute('data-cur', 'KRW');
+    cb.title = '눌러서 통화 바꾸기 (원 / 동 / $)';
+    cb.textContent = '원';
+    wrap.appendChild(cb);
   }
   function ensureCostCurUI(root){
-    var ct = (root || document).querySelector('#costTable');
-    if(!ct) return;
-    var rows = ct.querySelectorAll('tbody tr:not(.cost-sep)');
-    for(var i = 0; i < rows.length; i++){
-      var tr = rows[i];
-      if(tr.querySelector('.cur-btn')) continue;
-      var inp = tr.querySelector('input.amount');
-      if(!inp || !inp.parentNode) continue;
-      var wrap = document.createElement('div');
-      wrap.className = 'amt-wrap';
-      inp.parentNode.insertBefore(wrap, inp);
-      wrap.appendChild(inp);
-      var cb = document.createElement('button');
-      cb.type = 'button';
-      cb.className = 'cur-btn';
-      cb.setAttribute('data-action', 'cycle-cur');
-      cb.setAttribute('data-cur', 'KRW');
-      cb.title = '눌러서 통화 바꾸기 (원 / 동 / $)';
-      cb.textContent = '원';
-      wrap.appendChild(cb);
+    var doc = root || document;
+    var selectors = [
+      '#costTable tbody tr:not(.cost-sep) input.amount',
+      '#shopTable tbody tr:not(.cost-sep) input.amount',
+      '#budgetTable tbody tr:not(.cost-sep) input.budget',
+      '#budgetTable tbody tr:not(.cost-sep) input.actual'
+    ];
+    for(var s = 0; s < selectors.length; s++){
+      var list = doc.querySelectorAll(selectors[s]);
+      for(var i = 0; i < list.length; i++){
+        wrapAmtWithCur(list[i]);
+      }
     }
   }
   repairNotes(app);
@@ -1568,13 +1640,18 @@
     save(false);
   }
   function addCostSep(btn){
-    var sec = btn.closest('section');
-    var ct = sec ? sec.querySelector('#costTable') : null;
-    var body = ct ? ct.querySelector('tbody') : null;
+    var tid = btn.getAttribute('data-target-table') || 'costTable';
+    var tbl = document.getElementById(tid);
+    if(!tbl){
+      var sec = btn.closest('section');
+      tbl = sec ? sec.querySelector('#costTable') : null;
+    }
+    var body = tbl ? tbl.querySelector('tbody') : null;
     if(!body) return;
+    var span = tid === 'budgetTable' ? 6 : (tid === 'shopTable' ? 5 : 3);
     var tr = document.createElement('tr');
     tr.className = 'cost-sep';
-    tr.innerHTML = '<td colspan="3"><div class="ed sep-ed" contenteditable="true" data-ph="예: 📅 1/1 (금) 다낭 시티">📅 날짜 / 일정 구분</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>';
+    tr.innerHTML = '<td colspan="' + span + '"><div class="ed sep-ed" contenteditable="true" data-ph="예: 📅 1/1 (금) 다낭 시티">📅 날짜 / 일정 구분</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>';
     body.appendChild(tr);
     var ed = tr.querySelector('.sep-ed');
     if(ed){
@@ -1657,7 +1734,7 @@
       var lbl = next === 'KRW' ? '원' : (next === 'VND' ? '동' : '$');
       btn.setAttribute('data-cur', next);
       btn.textContent = lbl;
-      recalcCost();
+      recalcAll();
       save(false);
     }
     else if(act === 'del-row'){ e.preventDefault(); delRow(btn); }
