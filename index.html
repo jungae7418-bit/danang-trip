@@ -1235,7 +1235,10 @@
   function fmtManDong(vnd){
     if(!vnd || vnd <= 0) return '0동';
     if(vnd >= 10000){
-      var m = Math.round(vnd / 1000) / 10;
+      var man = vnd / 10000;
+      /* 1,000만동이 넘으면 소수점 없이 깔끔하게 */
+      if(man >= 1000) return comma(Math.round(man)) + '만동';
+      var m = Math.round(man * 10) / 10;
       return (m % 1 === 0 ? comma(m) : m.toLocaleString('ko-KR', {maximumFractionDigits:1})) + '만동';
     }
     return comma(Math.round(vnd)) + '동';
