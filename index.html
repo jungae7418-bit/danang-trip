@@ -489,6 +489,14 @@
   .add.photo-btn:active{background:#f5efe4}
   .day-photos{display:grid; grid-template-columns:repeat(auto-fill, minmax(90px, 1fr)); gap:6px; margin-top:8px}
   .day-links{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+  #costTable thead th:nth-child(1){width:44% !important}
+  #costTable thead th:nth-child(2){width:16% !important; min-width:74px}
+  #costTable thead th:nth-child(3){width:auto !important}
+  tr.cost-sep td{background:#f3f7f8; border-top:1.5px solid #d5e2e4; border-bottom:1.5px solid #d5e2e4; padding:5px 8px}
+  tr.cost-sep td.act{background:#f3f7f8; padding:4px 0}
+  tr.cost-sep .sep-ed{font-weight:700; font-size:11.5px; color:#2b636b}
+  .cost-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+  .cost-actions .add{margin-top:0}
   .photo-item{position:relative; margin:0; border:1px solid var(--line); border-radius:10px;
     overflow:hidden; background:#faf8f4}
   .photo-item img{display:block; width:100%; height:76px; object-fit:cover; cursor:zoom-in}
@@ -997,8 +1005,8 @@
       <div class="scroll">
         <table class="pw" id="costTable">
           <thead><tr>
-            <th style="width:40%">항목</th>
-            <th style="width:26%">금액(원)</th>
+            <th style="width:44%">항목</th>
+            <th style="width:16%">금액(원)</th>
             <th>메모</th>
             <th class="act"></th>
           </tr></thead>
@@ -1433,8 +1441,30 @@
       }
     }
   }
+  function ensureCostSepUI(root){
+    var ct = (root || document).querySelector('#costTable');
+    if(!ct) return;
+    var sec = ct.closest('section');
+    if(!sec || sec.querySelector('[data-action="add-cost-sep"]')) return;
+    var addBtn = sec.querySelector('[data-action="add-row"]');
+    if(!addBtn) return;
+    var wrap = addBtn.parentElement;
+    if(!wrap || !wrap.classList.contains('cost-actions')){
+      wrap = document.createElement('div');
+      wrap.className = 'cost-actions';
+      addBtn.parentNode.insertBefore(wrap, addBtn);
+      wrap.appendChild(addBtn);
+    }
+    var sepBtn = document.createElement('button');
+    sepBtn.type = 'button';
+    sepBtn.className = 'add';
+    sepBtn.setAttribute('data-action', 'add-cost-sep');
+    sepBtn.textContent = '📅 구분선 추가';
+    wrap.appendChild(sepBtn);
+  }
   repairNotes(app);
   ensurePhotoUI(app);
+  ensureCostSepUI(app);
 
   /* 복원 후에는 새로 만들어진 노드를 다시 잡는다 */
   grid = document.getElementById('dayGrid');
@@ -1471,7 +1501,7 @@
     }
     if(!body){ var tb = sec.querySelector('table tbody'); body = tb; }
     if(!body) return;
-    var last = body.querySelector('tr');
+    var last = body.querySelector('tr:not(.cost-sep)') || body.querySelector('tr');
     if(!last) return;
     var tmp = document.createElement('tbody');
     tmp.innerHTML = last.outerHTML;
@@ -1481,6 +1511,30 @@
     body.appendChild(tr);
     var first = tr.querySelector('.ed');
     if(first){ first.focus(); }
+    recalcAll();
+    save(false);
+  }
+  function addCostSep(btn){
+    var sec = btn.closest('section');
+    var ct = sec ? sec.querySelector('#costTable') : null;
+    var body = ct ? ct.querySelector('tbody') : null;
+    if(!body) return;
+    var tr = document.createElement('tr');
+    tr.className = 'cost-sep';
+    tr.innerHTML = '<td colspan="3"><div class="ed sep-ed" contenteditable="true" data-ph="예: 📅 1/1 (금) 다낭 시티">📅 날짜 / 일정 구분</div></td><td class="act"><button type="button" class="grip" title="꾹 눌러 끌면 순서가 바뀝니다" aria-label="순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동"><i></i><i></i><i></i></button><button type="button" class="del" data-action="del-row" aria-label="행 삭제">✕</button></td>';
+    body.appendChild(tr);
+    var ed = tr.querySelector('.sep-ed');
+    if(ed){
+      ed.focus();
+      try{
+        var rg = document.createRange();
+        rg.selectNodeContents(ed);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(rg);
+      }catch(err){}
+    }
+    if(window.__dpGrips) window.__dpGrips();
     recalcAll();
     save(false);
   }
@@ -1542,6 +1596,7 @@
     if(!btn) return;
     var act = btn.getAttribute('data-action');
     if(act === 'add-row'){ e.preventDefault(); addRow(btn); }
+    else if(act === 'add-cost-sep'){ e.preventDefault(); addCostSep(btn); }
     else if(act === 'del-row'){ e.preventDefault(); delRow(btn); }
     else if(act === 'add-chk'){ e.preventDefault(); addChk(btn); }
     else if(act === 'del-li'){ e.preventDefault(); delLi(btn); }
@@ -1609,6 +1664,7 @@
     viewBtn = document.getElementById('viewBtn');
     repairNotes(app);
     ensurePhotoUI(app);
+    ensureCostSepUI(app);
     recalcAll();
     syncView();
   };
@@ -3579,7 +3635,7 @@
     if(!t || !t.closest) return;
     if(t.closest('[data-action="save"], [data-action="print"]')){ flushNow(); return; }
     /* 행·항목 추가/삭제·보기 전환은 input 이벤트가 없으므로 여기서도 올리기 예약 */
-    if(t.closest('[data-action="add-row"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"], [data-action="add-link"], [data-action="add-col-link"], [data-action="del-link"]')) queue();
+    if(t.closest('[data-action="add-row"], [data-action="add-cost-sep"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"], [data-action="add-link"], [data-action="add-col-link"], [data-action="del-link"]')) queue();
   }, true);
 
   /* 초기화 — 이 기기와 클라우드를 함께 비운다(기존 초기화 버튼을 여기서 처리) */
