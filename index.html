@@ -2577,15 +2577,8 @@
 
   /* ── 사진 압축 (WebP 우선 · 화질 중심) ───────────────────── */
   var PLAN_LIMIT = 99000;          /* 클라우드 통 한도(100KB)와 같은 값 */
-  var WEBP_OK = null;
-  function canWebp(){
-    if(WEBP_OK !== null) return WEBP_OK;
-    try{
-      var c = document.createElement('canvas'); c.width = 1; c.height = 1;
-      WEBP_OK = c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
-    }catch(e){ WEBP_OK = false; }
-    return WEBP_OK;
-  }
+  /* 사진은 모든 기기에서 열리는 JPEG으로만 저장한다(웹피는 못 여는 아이폰이 있다) */
+  function canWebp(){ return false; }
   function encodeCanvas(cv, q){
     var s = '';
     try{
@@ -2608,7 +2601,7 @@
   /* ── 사진: 계획표에는 작은 썸네일, 원본 화질은 사진마다 따로 보관 ── */
   var PHOTO_API = 'https://jsonstorage.com/';
   var THUMB_CAP = 9000;          /* 계획표 통에 들어가는 썸네일(약 6.7KB) */
-  var FULL_CAP  = 92000;         /* 사진 전용 통 하나에 들어가는 원본(약 69KB) */
+  var FULL_CAP  = 90000;         /* 사진 전용 통 하나에 들어가는 원본(약 67KB) */
   var photoMem  = {};            /* pid → 원본 dataURL (화면용 기억) */
 
   var IDB_NAME = 'danang-photos', IDB_STORE = 'photos', idbCache = null;
@@ -2740,7 +2733,7 @@
           if(out.length <= cap) break;
           /* 화질(압축률)을 먼저 낮추고, 그것으로 모자랄 때만 해상도를 줄인다 */
           if(q > 0.56) q = Math.max(0.56, q - 0.06);
-          else scale = scale * 0.8;
+          else scale = scale * 0.82;
           if(w * scale < 240) break;
         }
         cb(out);
@@ -2799,9 +2792,9 @@
           return;
         }
         var f = list[idx++];
-        compressImage(f, 420, 0.74, function(thumb){
+        compressImage(f, 340, 0.72, function(thumb){
           if(!thumb){ next(); return; }
-          compressImage(f, 1400, 0.84, function(full){
+          compressImage(f, 1400, 0.86, function(full){
             if(!full){ addPhotoToCol(col, thumb, '', ''); next(); return; }
             storePhoto(full, function(pid, pkey){
               addPhotoToCol(col, thumb, pid, pkey);
