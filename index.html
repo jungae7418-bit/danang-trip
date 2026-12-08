@@ -449,6 +449,8 @@
   }
   .fb:hover{background:#f6fbfb; border-color:#bcdcdd}
   .fb:active{transform:translateY(1px)}
+  .fb.on{background:var(--ocean); border-color:var(--ocean); color:#fff}
+  .fb-b{gap:3px; padding:0 8px}
   .fb-i{font-size:13px; min-width:34px}
   .fb-size{font-size:11px; font-weight:800; color:var(--ocean); min-width:36px;
     text-align:center; font-variant-numeric:tabular-nums}
@@ -473,6 +475,30 @@
   .fb-close{order:9; width:24px; height:24px; border-radius:50%; border:1px solid #e6e0d4;
     background:#fff; color:#9aa8ac; font-size:10px; cursor:pointer; padding:0; line-height:1;
     flex:0 0 auto}
+
+  /* ── ③ 날짜별 사진 첨부 & 라이트박스 ──────────────────────── */
+  .day-actions{display:flex; gap:6px; align-items:center; margin-top:auto; padding-top:6px; flex-wrap:wrap}
+  .day-actions .add{margin-top:0}
+  .add.photo-btn{border-color:#d8cbb8; background:#fdfbf7; color:#7b5b36}
+  .add.photo-btn:active{background:#f5efe4}
+  .day-photos{display:grid; grid-template-columns:repeat(auto-fill, minmax(90px, 1fr)); gap:6px; margin-top:8px}
+  .photo-item{position:relative; margin:0; border:1px solid var(--line); border-radius:10px;
+    overflow:hidden; background:#faf8f4}
+  .photo-item img{display:block; width:100%; height:76px; object-fit:cover; cursor:zoom-in}
+  .photo-cap{font-size:10px; color:var(--ink-2); padding:3px 5px; line-height:1.3; min-height:1.4em; background:#fff}
+  .photo-del{position:absolute; top:4px; right:4px; width:18px; height:18px; border:0; border-radius:50%;
+    background:rgba(15,28,32,.68); color:#fff; font-size:9.5px; line-height:1; cursor:pointer; padding:0;
+    display:flex; align-items:center; justify-content:center}
+  .photo-modal{position:fixed; inset:0; z-index:9998; background:rgba(10,18,22,.84);
+    display:none; align-items:center; justify-content:center; padding:18px}
+  .photo-modal.on{display:flex}
+  .photo-modal img{max-width:94vw; max-height:86vh; border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .photo-modal-x{position:fixed; top:16px; right:16px; width:34px; height:34px; border-radius:50%;
+    border:0; background:rgba(255,255,255,.2); color:#fff; font-size:16px; cursor:pointer}
+  @media print{
+    .photo-del, .photo-btn, .photo-modal{display:none !important}
+    .photo-item img{height:auto; max-height:140px}
+  }
 
   @media (max-width:560px){
     .fmtbar{gap:5px; flex-wrap:nowrap; overflow:hidden; padding:4px 0 3px}
@@ -597,6 +623,7 @@
       <button type="button" class="fb fb-i" data-size="up" aria-label="글자 크게">가＋</button>
       <span class="fb-size" id="fbSize">13px</span>
       <button type="button" class="fb fb-sm" data-size="reset">기본</button>
+      <button type="button" class="fb fb-b" id="fbBold" data-bold="toggle" aria-label="글자 굵게" title="선택한 글자 또는 칸 전체 굵게"><b>가</b> 굵게</button>
     </div>
     <span class="fb-sep"></span>
     <div class="fb-g fb-colors">
@@ -613,7 +640,12 @@
         <input type="color" id="fbColor" value="#c0392b" aria-label="직접 색 고르기">
       </label>
     </div>
+    <span class="fb-sep"></span>
+    <div class="fb-g">
+      <button type="button" class="fb fb-sm" id="fbPhoto" data-action="bar-photo" aria-label="사진 첨부" title="현재 날짜에 사진 첨부">📷 사진</button>
+    </div>
     <span class="fb-now" id="fbTarget">칸을 먼저 눌러 주세요</span>
+    <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
   </div>
 </div>
 
@@ -1096,11 +1128,11 @@
       <li><b>날짜 맞바꾸기</b> — 일자별 일정 제목 옆 <b>🔁 날 맞바꾸기</b>를 누르면
         두 날(예: 1/2와 1/3)의 <b>일정·메모·소제목을 통째로</b> 서로 바꿉니다. 날짜 표시는 그대로 남습니다.
         옮기거나 바꾼 직후 화면 아래 <b>[되돌리기]</b>를 누르면 전 상태로 돌아갑니다.</li>
-      <li><b>글자 크기</b> — 칸을 누르면 위쪽에 막대가 나타납니다. <b>가− / 가＋</b>로 크기를 바꾸고
-        <b>기본</b>을 누르면 원래 크기로 돌아갑니다.</li>
+      <li><b>글자 크기 · 굵게</b> — 칸을 누르면 위쪽에 막대가 나타납니다. <b>가− / 가＋</b>로 크기를 바꾸고 <b>가 굵게</b>로 굵게/보통을 전환하며, <b>기본</b>으로 원래 크기로 돌립니다.</li>
       <li><b>글자 색</b> — 색 동그라미를 누르면 그 칸의 글자색이 바뀝니다.
         <span class="k">◯</span>는 기본색, 무지개 동그라미는 <b>직접 색 고르기</b>입니다.</li>
-      <li><b>일부만 바꾸기</b> — 글자를 드래그해서 선택한 뒤 크기·색을 누르면 <b>선택한 부분만</b> 바뀝니다.</li>
+      <li><b>일부만 바꾸기</b> — 글자를 드래그해서 선택한 뒤 크기·굵게·색을 누르면 <b>선택한 부분만</b> 바뀝니다.</li>
+      <li><b>사진 첨부</b> — 각 날짜 아래 <b>📷 사진</b>이나 상단 막대의 <b>📷 사진</b>으로 사진을 붙일 수 있어요. 사진을 누르면 크게 보고, 아래 칸에 사진 메모도 적을 수 있습니다.</li>
       <li><b>폰·PC 같이 쓰기</b> — 주소 끝에 <span class="k">#sync=…</span> 가 붙은 <b>동기화 링크</b>로 열면 폰과 PC가 같은 내용을 함께 씁니다.
         고치는 순간마다 자동으로 저장되고, 다른 기기에서 고친 내용도 잠시 안에 저절로 나타납니다.
         링크는 <b>🔗 동기화 링크</b> 버튼으로 복사할 수 있어요. (링크를 아는 사람만 열 수 있으니 함부로 공유하지 마세요.)</li>
@@ -1266,6 +1298,112 @@
       if(saved){ app.innerHTML = saved; restored = true; }
     } catch(e){ restored = false; }
   }
+  /* ── 2026-12-08 박제된 메모 자동 복구 & 날짜별 사진 버튼 보장 ── */
+  function stripGarbage(node){
+    if(!node || !node.querySelectorAll) return;
+    var walker = document.createTreeWalker(node, NodeFilter.SHOW_COMMENT, null, false);
+    var cmts = [];
+    while(walker.nextNode()) cmts.push(walker.currentNode);
+    for(var c = 0; c < cmts.length; c++){ if(cmts[c].parentNode) cmts[c].parentNode.removeChild(cmts[c]); }
+    var junkAttrs = ['jsaction','jscontroller','jsuid','data-sfc-cp','data-sfc-root','data-complete','aria-owns','data-os-fs','tabindex'];
+    var all = node.querySelectorAll('*');
+    for(var i = all.length - 1; i >= 0; i--){
+      var el = all[i];
+      if(el.hasAttribute && el.hasAttribute('data-os-fs') && !el.textContent.trim()){
+        if(el.parentNode) el.parentNode.removeChild(el);
+        continue;
+      }
+      for(var a = 0; a < junkAttrs.length; a++){
+        if(el.hasAttribute(junkAttrs[a])) el.removeAttribute(junkAttrs[a]);
+      }
+    }
+  }
+  function repairNotes(root){
+    if(!root) return;
+    var cols = root.querySelectorAll('.day-col');
+    for(var i = 0; i < cols.length; i++){
+      var col = cols[i];
+      var note = col.querySelector('.note.ed');
+      if(note && note.tagName === 'P'){
+        var divNote = document.createElement('div');
+        divNote.className = note.className;
+        divNote.setAttribute('contenteditable', 'true');
+        divNote.setAttribute('data-ph', note.getAttribute('data-ph') || '메모');
+        if(note.getAttribute('style')) divNote.setAttribute('style', note.getAttribute('style'));
+        divNote.innerHTML = note.innerHTML;
+        note.parentNode.replaceChild(divNote, note);
+        note = divNote;
+      }
+      var tbl = col.querySelector('table');
+      var anchor = col.querySelector('.day-actions') || col.querySelector('[data-action="add-row"]') || col.querySelector('.day-photos');
+      if(!note){
+        note = document.createElement('div');
+        note.className = 'note ed';
+        note.setAttribute('contenteditable', 'true');
+        note.setAttribute('data-ph', '메모');
+        if(anchor) col.insertBefore(note, anchor); else col.appendChild(note);
+      }
+      if(tbl){
+        var cur = tbl.nextSibling;
+        while(cur && cur !== anchor){
+          var nxt = cur.nextSibling;
+          var keep = (cur === note) || (cur.nodeType === 1 && (
+            cur.classList.contains('day-actions') || cur.classList.contains('day-photos') ||
+            cur.getAttribute('data-action') === 'add-row' || cur.getAttribute('data-action') === 'add-photo'
+          ));
+          if(!keep){
+            if(cur.nodeType === 1){
+              var hasText = cur.textContent.replace(/\u200b/g, '').trim() !== '';
+              if(hasText || cur.querySelector('img,br')){
+                var d = document.createElement('div');
+                d.innerHTML = cur.innerHTML;
+                note.appendChild(d);
+              }
+              col.removeChild(cur);
+            } else if(cur.nodeType === 3){
+              if(cur.nodeValue && cur.nodeValue.trim() !== ''){
+                note.appendChild(document.createTextNode(cur.nodeValue));
+              }
+              col.removeChild(cur);
+            } else {
+              col.removeChild(cur);
+            }
+          }
+          cur = nxt;
+        }
+      }
+      stripGarbage(note);
+      if(note.textContent.replace(/\u200b/g, '').trim() === '' && !note.querySelector('img')){
+        note.innerHTML = '';
+      }
+    }
+  }
+  function ensurePhotoUI(root){
+    if(!root) return;
+    var cols = root.querySelectorAll('.day-col');
+    for(var i = 0; i < cols.length; i++){
+      var col = cols[i];
+      if(col.querySelector('[data-action="add-photo"]')) continue;
+      var addRowBtn = col.querySelector('[data-action="add-row"]');
+      if(!addRowBtn) continue;
+      var wrap = addRowBtn.parentElement;
+      if(!wrap || !wrap.classList.contains('day-actions')){
+        wrap = document.createElement('div');
+        wrap.className = 'day-actions';
+        addRowBtn.parentNode.insertBefore(wrap, addRowBtn);
+        wrap.appendChild(addRowBtn);
+      }
+      var pBtn = document.createElement('button');
+      pBtn.type = 'button';
+      pBtn.className = 'add photo-btn';
+      pBtn.setAttribute('data-action', 'add-photo');
+      pBtn.textContent = '📷 사진';
+      wrap.appendChild(pBtn);
+    }
+  }
+  repairNotes(app);
+  ensurePhotoUI(app);
+
   /* 복원 후에는 새로 만들어진 노드를 다시 잡는다 */
   grid = document.getElementById('dayGrid');
   tabs = document.getElementById('dayTabs');
@@ -1437,6 +1575,8 @@
     grid = document.getElementById('dayGrid');
     tabs = document.getElementById('dayTabs');
     viewBtn = document.getElementById('viewBtn');
+    repairNotes(app);
+    ensurePhotoUI(app);
     recalcAll();
     syncView();
   };
@@ -1863,6 +2003,7 @@
   var fbSize  = document.getElementById('fbSize');
   var fbTgt   = document.getElementById('fbTarget');
   var fbColor = document.getElementById('fbColor');
+  var fbBold  = document.getElementById('fbBold');
   var fbClose = document.getElementById('fbClose');
 
   var curEd = null;        /* 지금 편집 중인 칸 */
@@ -2005,6 +2146,51 @@
     saveNow();
   }
 
+  function isBoldWeight(w){
+    if(!w) return false;
+    if(w === 'bold' || w === 'bolder') return true;
+    var n = parseInt(w, 10);
+    return !isNaN(n) && n >= 600;
+  }
+
+  function applyBold(){
+    var ed = curEd;
+    if(!ed || !document.contains(ed)){ noTargetHint(); return; }
+    var r = activeRange(ed);
+    var el = targetStyleEl(ed, r);
+    var boldNow = false;
+    try{ boldNow = isBoldWeight(window.getComputedStyle(el).fontWeight); }catch(e){}
+    if(r){
+      if(boldNow){
+        clearRangeStyle(ed, r, 'fontWeight');
+        var elAfter = targetStyleEl(ed, activeRange(ed));
+        try{
+          if(isBoldWeight(window.getComputedStyle(elAfter).fontWeight)){
+            var r2 = activeRange(ed);
+            if(r2) styleRange(r2, {fontWeight: '400'});
+          }
+        }catch(e){}
+      } else {
+        styleRange(r, {fontWeight: '800'});
+      }
+    } else {
+      if(boldNow){
+        var hadInline = ed.style.fontWeight;
+        ed.style.fontWeight = '';
+        try{
+          if(isBoldWeight(window.getComputedStyle(ed).fontWeight)){
+            ed.style.fontWeight = '400';
+          }
+        }catch(e){}
+        if(hadInline === '400') ed.style.fontWeight = '';
+      } else {
+        ed.style.fontWeight = '800';
+      }
+    }
+    updateBar();
+    saveNow();
+  }
+
   function applyColor(hex){
     var ed = curEd;
     if(!ed || !document.contains(ed)){ noTargetHint(); return; }
@@ -2030,6 +2216,7 @@
     try{ cs = window.getComputedStyle(el); }catch(e){ return; }
     if(fbSize) fbSize.textContent = Math.round(parseFloat(cs.fontSize)) + 'px';
     if(fbTgt) fbTgt.textContent = r ? '선택한 글자' : '칸 전체';
+    if(fbBold) fbBold.classList.toggle('on', isBoldWeight(cs.fontWeight));
 
     var hex = rgbToHex(cs.color);
     var inlineColor = el.style && el.style.color;
@@ -2102,8 +2289,176 @@
       if(c){ e.preventDefault(); applyColor(c.getAttribute('data-color')); return; }
       var s = t.closest('[data-size]');
       if(s){ e.preventDefault(); applySize(s.getAttribute('data-size')); return; }
+      var b = t.closest('[data-bold]');
+      if(b){ e.preventDefault(); applyBold(); return; }
     });
   }
+
+  /* ── 2026-12-08 외부 복사 붙여넣기 시 깨지는 HTML 태그 제거 ── */
+  document.addEventListener('paste', function(e){
+    var ed = edFrom(e.target);
+    if(!ed) return;
+    var cd = e.clipboardData || window.clipboardData;
+    if(!cd) return;
+    var txt = cd.getData('text/plain');
+    if(typeof txt !== 'string') return;
+    e.preventDefault();
+    var ok = false;
+    try{ ok = document.execCommand('insertText', false, txt); }catch(err){}
+    if(!ok){
+      var sel = window.getSelection();
+      if(sel && sel.rangeCount){
+        var r = sel.getRangeAt(0);
+        r.deleteContents();
+        var lines = txt.replace(/\r\n?/g, '\n').split('\n');
+        var frag = document.createDocumentFragment();
+        for(var i = 0; i < lines.length; i++){
+          if(i > 0) frag.appendChild(document.createElement('br'));
+          frag.appendChild(document.createTextNode(lines[i]));
+        }
+        r.insertNode(frag);
+        r.collapse(false);
+      }
+    }
+    noticeChange();
+    saveNow();
+  });
+
+  /* ── 2026-12-08 날짜별 사진 첨부 · 압축 · 크게 보기 · 삭제 ── */
+  var photoInput = document.getElementById('photoInput');
+  var photoTargetCol = null;
+  var photoModal = null;
+
+  function ensurePhotoModal(){
+    if(photoModal) return photoModal;
+    photoModal = document.createElement('div');
+    photoModal.className = 'photo-modal';
+    photoModal.innerHTML = '<button type="button" class="photo-modal-x" aria-label="닫기">✕</button><img src="" alt="사진 크게 보기">';
+    document.body.appendChild(photoModal);
+    photoModal.addEventListener('click', function(e){
+      if(e.target === photoModal || (e.target.closest && e.target.closest('.photo-modal-x'))){
+        photoModal.classList.remove('on');
+      }
+    });
+    return photoModal;
+  }
+
+  function compressImage(file, maxDim, quality, cb){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var w = img.width || 1, h = img.height || 1;
+        if(w > maxDim || h > maxDim){
+          if(w >= h){ h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        var out = '';
+        try{ out = cv.toDataURL('image/jpeg', quality); }catch(e){ out = String(fr.result || ''); }
+        cb(out);
+      };
+      img.onerror = function(){ cb(''); };
+      img.src = String(fr.result || '');
+    };
+    fr.onerror = function(){ cb(''); };
+    fr.readAsDataURL(file);
+  }
+
+  function pickTargetCol(){
+    if(curEd && document.contains(curEd)){
+      var c = curEd.closest('.day-col');
+      if(c) return c;
+    }
+    var g = document.getElementById('dayGrid');
+    if(g){
+      var act = g.querySelector('.day-col.is-active');
+      if(act) return act;
+      var first = g.querySelector('.day-col');
+      if(first) return first;
+    }
+    return null;
+  }
+
+  function addPhotoToCol(col, dataUrl){
+    if(!col || !dataUrl) return;
+    var box = col.querySelector('.day-photos');
+    if(!box){
+      box = document.createElement('div');
+      box.className = 'day-photos';
+      col.appendChild(box);
+    }
+    var fig = document.createElement('figure');
+    fig.className = 'photo-item';
+    fig.innerHTML = '<img alt="첨부 사진"><figcaption class="ed photo-cap" contenteditable="true" data-ph="사진 메모"></figcaption><button type="button" class="photo-del" data-action="del-photo" aria-label="사진 삭제">✕</button>';
+    fig.querySelector('img').src = dataUrl;
+    box.appendChild(fig);
+  }
+
+  if(photoInput){
+    photoInput.addEventListener('change', function(){
+      var files = photoInput.files;
+      var col = photoTargetCol || pickTargetCol();
+      if(!files || !files.length || !col) return;
+      var list = Array.prototype.slice.call(files);
+      var idx = 0;
+      function next(){
+        if(idx >= list.length){
+          saveNow();
+          toast('<b>사진을 첨부했어요</b>사진을 누르면 크게 보고, 아래에 메모도 적을 수 있어요.');
+          return;
+        }
+        var f = list[idx++];
+        var curSize = (app && app.innerHTML) ? app.innerHTML.length : 0;
+        var dim = curSize > 78000 ? 360 : 500;
+        var q   = curSize > 78000 ? 0.48 : 0.62;
+        compressImage(f, dim, q, function(url){
+          if(url) addPhotoToCol(col, url);
+          next();
+        });
+      }
+      next();
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var addP = t.closest('[data-action="add-photo"]');
+    if(addP){
+      e.preventDefault();
+      photoTargetCol = addP.closest('.day-col');
+      if(photoInput){ try{ photoInput.value = ''; }catch(err){} photoInput.click(); }
+      return;
+    }
+    var barP = t.closest('[data-action="bar-photo"]');
+    if(barP){
+      e.preventDefault();
+      photoTargetCol = pickTargetCol();
+      if(photoInput){ try{ photoInput.value = ''; }catch(err){} photoInput.click(); }
+      return;
+    }
+    var delP = t.closest('[data-action="del-photo"]');
+    if(delP){
+      e.preventDefault();
+      var fig = delP.closest('.photo-item');
+      var box = fig ? fig.parentNode : null;
+      if(fig && box){
+        box.removeChild(fig);
+        if(!box.children.length && box.parentNode) box.parentNode.removeChild(box);
+        saveNow();
+      }
+      return;
+    }
+    if(t.tagName === 'IMG' && t.closest('.photo-item')){
+      var m = ensurePhotoModal();
+      m.querySelector('img').src = t.src;
+      m.classList.add('on');
+    }
+  });
   /* 편집 막대는 항상 보이므로 닫기 버튼은 두지 않는다 (fbClose 가 없으면 건너뜀) */
   if(fbClose){
     fbClose.addEventListener('click', function(){ showBar(false); });
@@ -2334,13 +2689,13 @@
     return d;
   }
   function ensureNote(col){
-    var n = col.querySelector('p.note');
+    var n = col.querySelector('.note.ed');
     if(n) return n;
-    n = document.createElement('p');
+    n = document.createElement('div');
     n.className = 'note ed';
     n.setAttribute('contenteditable', 'true');
     n.setAttribute('data-ph', '메모');
-    var add = col.querySelector('[data-action="add-row"]');
+    var add = col.querySelector('.day-actions') || col.querySelector('[data-action="add-row"]');
     if(add) col.insertBefore(n, add); else col.appendChild(n);
     return n;
   }
@@ -2363,6 +2718,15 @@
     if(dA && dB){ var h = dA.innerHTML; dA.innerHTML = dB.innerHTML; dB.innerHTML = h; }
     var nA = ensureNote(A), nB = ensureNote(B);
     if(nA && nB){ var nh = nA.innerHTML; nA.innerHTML = nB.innerHTML; nB.innerHTML = nh; }
+
+    var pA = A.querySelector('.day-photos'), pB = B.querySelector('.day-photos');
+    if(pA || pB){
+      if(!pA){ pA = document.createElement('div'); pA.className = 'day-photos'; A.appendChild(pA); }
+      if(!pB){ pB = document.createElement('div'); pB.className = 'day-photos'; B.appendChild(pB); }
+      var ph = pA.innerHTML; pA.innerHTML = pB.innerHTML; pB.innerHTML = ph;
+      if(!pA.children.length && pA.parentNode) pA.parentNode.removeChild(pA);
+      if(!pB.children.length && pB.parentNode) pB.parentNode.removeChild(pB);
+    }
 
     A.classList.add('swapped'); B.classList.add('swapped');
     setTimeout(function(){
@@ -3007,7 +3371,7 @@
     if(!t || !t.closest) return;
     if(t.closest('[data-action="save"], [data-action="print"]')){ flushNow(); return; }
     /* 행·항목 추가/삭제·보기 전환은 input 이벤트가 없으므로 여기서도 올리기 예약 */
-    if(t.closest('[data-action="add-row"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"]')) queue();
+    if(t.closest('[data-action="add-row"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"]')) queue();
   }, true);
 
   /* 초기화 — 이 기기와 클라우드를 함께 비운다(기존 초기화 버튼을 여기서 처리) */
