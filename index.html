@@ -495,8 +495,18 @@
   .photo-modal img{max-width:94vw; max-height:86vh; border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,.5)}
   .photo-modal-x{position:fixed; top:16px; right:16px; width:34px; height:34px; border-radius:50%;
     border:0; background:rgba(255,255,255,.2); color:#fff; font-size:16px; cursor:pointer}
+  /* ── ④ 일정·메모 칸 안 링크 칩 ───────────────────────────── */
+  .link-chip{display:inline-flex; align-items:center; gap:4px; margin:2px 4px 2px 0;
+    padding:1px 6px 1px 7px; border-radius:999px; background:#edf6f7; border:1px solid #c5dfe1;
+    font-size:10.5px; font-weight:700; line-height:1.45; vertical-align:baseline; user-select:none}
+  .link-chip a{color:var(--ocean-d); text-decoration:none; max-width:190px; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; display:inline-block; vertical-align:bottom}
+  .link-chip a:hover{text-decoration:underline}
+  .link-x{border:0; background:transparent; color:#7f969b; font-size:9.5px; line-height:1;
+    padding:0 1px; cursor:pointer; font-family:inherit}
+  .link-x:hover{color:var(--over)}
   @media print{
-    .photo-del, .photo-btn, .photo-modal{display:none !important}
+    .photo-del, .photo-btn, .photo-modal, .link-x{display:none !important}
     .photo-item img{height:auto; max-height:140px}
   }
 
@@ -642,6 +652,7 @@
     </div>
     <span class="fb-sep"></span>
     <div class="fb-g">
+      <button type="button" class="fb fb-sm" id="fbLink" data-action="add-link" aria-label="링크 넣기" title="누른 칸에 링크 추가">🔗 링크</button>
       <button type="button" class="fb fb-sm" id="fbPhoto" data-action="bar-photo" aria-label="사진 첨부" title="현재 날짜에 사진 첨부">📷 사진</button>
     </div>
     <span class="fb-now" id="fbTarget">칸을 먼저 눌러 주세요</span>
@@ -1133,6 +1144,7 @@
         <span class="k">◯</span>는 기본색, 무지개 동그라미는 <b>직접 색 고르기</b>입니다.</li>
       <li><b>일부만 바꾸기</b> — 글자를 드래그해서 선택한 뒤 크기·굵게·색을 누르면 <b>선택한 부분만</b> 바뀝니다.</li>
       <li><b>사진 첨부</b> — 각 날짜 아래 <b>📷 사진</b>이나 상단 막대의 <b>📷 사진</b>으로 사진을 붙일 수 있어요. 사진을 누르면 크게 보고, 아래 칸에 사진 메모도 적을 수 있습니다.</li>
+      <li><b>링크 넣기</b> — 아무 일정이나 메모 칸을 누른 뒤 위쪽 막대의 <b>🔗 링크</b>를 눌러 주소를 넣으면, 눌렀을 때 바로 열리는 링크 버튼이 생깁니다.</li>
       <li><b>폰·PC 같이 쓰기</b> — 주소 끝에 <span class="k">#sync=…</span> 가 붙은 <b>동기화 링크</b>로 열면 폰과 PC가 같은 내용을 함께 씁니다.
         고치는 순간마다 자동으로 저장되고, 다른 기기에서 고친 내용도 잠시 안에 저절로 나타납니다.
         링크는 <b>🔗 동기화 링크</b> 버튼으로 복사할 수 있어요. (링크를 아는 사람만 열 수 있으니 함부로 공유하지 마세요.)</li>
@@ -2457,6 +2469,69 @@
       var m = ensurePhotoModal();
       m.querySelector('img').src = t.src;
       m.classList.add('on');
+      return;
+    }
+    var addL = t.closest('[data-action="add-link"]');
+    if(addL){
+      e.preventDefault();
+      var ed = curEd;
+      if(!ed || !document.contains(ed)){
+        toast('<b>먼저 링크를 넣을 칸을 눌러 주세요</b>일정이나 메모 칸을 한 번 누른 뒤 🔗 링크를 누르면 그 칸에 버튼이 생겨요.');
+        return;
+      }
+      var r = activeRange(ed);
+      var defLabel = r ? r.toString().trim() : '';
+      var url = window.prompt('연결할 링크 주소(URL)를 붙여 넣어 주세요', 'https://');
+      if(!url) return;
+      url = url.trim();
+      if(!url || url === 'https://' || url === 'http://') return;
+      if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) url = 'https://' + url;
+      var label = defLabel || window.prompt('버튼에 보일 이름을 적어 주세요 (비우면 주소로 표시)', '');
+      if(label === null) label = '';
+      label = label.trim() || url.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+      if(label.length > 26 && !defLabel) label = label.slice(0, 24) + '…';
+
+      var chip = document.createElement('span');
+      chip.className = 'link-chip';
+      chip.setAttribute('contenteditable', 'false');
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = '🔗 ' + label;
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'link-x';
+      x.setAttribute('data-action', 'del-link');
+      x.setAttribute('aria-label', '링크 삭제');
+      x.textContent = '✕';
+      chip.appendChild(a);
+      chip.appendChild(x);
+
+      if(r){
+        try{ r.deleteContents(); r.insertNode(chip); }catch(err){ ed.appendChild(chip); }
+        savedRange = null;
+      } else {
+        if(ed.textContent.trim()) ed.appendChild(document.createTextNode(' '));
+        ed.appendChild(chip);
+      }
+      saveNow();
+      toast('<b>링크를 넣었어요</b>눌러서 바로 열 수 있어요.');
+      return;
+    }
+    var delL = t.closest('[data-action="del-link"]');
+    if(delL){
+      e.preventDefault();
+      e.stopPropagation();
+      var lc = delL.closest('.link-chip');
+      if(lc && lc.parentNode){ lc.parentNode.removeChild(lc); saveNow(); }
+      return;
+    }
+    var linkA = t.closest('.link-chip a');
+    if(linkA){
+      e.preventDefault();
+      window.open(linkA.href, '_blank', 'noopener,noreferrer');
+      return;
     }
   });
   /* 편집 막대는 항상 보이므로 닫기 버튼은 두지 않는다 (fbClose 가 없으면 건너뜀) */
@@ -3371,7 +3446,7 @@
     if(!t || !t.closest) return;
     if(t.closest('[data-action="save"], [data-action="print"]')){ flushNow(); return; }
     /* 행·항목 추가/삭제·보기 전환은 input 이벤트가 없으므로 여기서도 올리기 예약 */
-    if(t.closest('[data-action="add-row"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"]')) queue();
+    if(t.closest('[data-action="add-row"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"], [data-action="add-link"], [data-action="del-link"]')) queue();
   }, true);
 
   /* 초기화 — 이 기기와 클라우드를 함께 비운다(기존 초기화 버튼을 여기서 처리) */
