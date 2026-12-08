@@ -488,6 +488,7 @@
   .add.photo-btn{border-color:#d8cbb8; background:#fdfbf7; color:#7b5b36}
   .add.photo-btn:active{background:#f5efe4}
   .day-photos{display:grid; grid-template-columns:repeat(auto-fill, minmax(90px, 1fr)); gap:6px; margin-top:8px}
+  .day-links{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
   .photo-item{position:relative; margin:0; border:1px solid var(--line); border-radius:10px;
     overflow:hidden; background:#faf8f4}
   .photo-item img{display:block; width:100%; height:76px; object-fit:cover; cursor:zoom-in}
@@ -1395,13 +1396,16 @@
         note.innerHTML = '';
       }
     }
+    var oldRL = root.querySelectorAll('.row-link');
+    for(var k = 0; k < oldRL.length; k++){
+      if(oldRL[k].parentNode) oldRL[k].parentNode.removeChild(oldRL[k]);
+    }
   }
   function ensurePhotoUI(root){
     if(!root) return;
     var cols = root.querySelectorAll('.day-col');
     for(var i = 0; i < cols.length; i++){
       var col = cols[i];
-      if(col.querySelector('[data-action="add-photo"]')) continue;
       var addRowBtn = col.querySelector('[data-action="add-row"]');
       if(!addRowBtn) continue;
       var wrap = addRowBtn.parentElement;
@@ -1411,12 +1415,22 @@
         addRowBtn.parentNode.insertBefore(wrap, addRowBtn);
         wrap.appendChild(addRowBtn);
       }
-      var pBtn = document.createElement('button');
-      pBtn.type = 'button';
-      pBtn.className = 'add photo-btn';
-      pBtn.setAttribute('data-action', 'add-photo');
-      pBtn.textContent = '📷 사진';
-      wrap.appendChild(pBtn);
+      if(!col.querySelector('[data-action="add-photo"]')){
+        var pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = 'add photo-btn';
+        pBtn.setAttribute('data-action', 'add-photo');
+        pBtn.textContent = '📷 사진';
+        wrap.appendChild(pBtn);
+      }
+      if(!col.querySelector('[data-action="add-col-link"]')){
+        var lBtn = document.createElement('button');
+        lBtn.type = 'button';
+        lBtn.className = 'add link-btn';
+        lBtn.setAttribute('data-action', 'add-col-link');
+        lBtn.textContent = '🔗 링크';
+        wrap.appendChild(lBtn);
+      }
     }
   }
   repairNotes(app);
@@ -1686,23 +1700,6 @@
       g.setAttribute('aria-label', '순서 바꾸기 — 꾹 누르거나 끌어서 위아래 이동');
       g.innerHTML = '<i></i><i></i><i></i>';
       cell.insertBefore(g, cell.firstChild);
-    }
-    var dayRows = (root || app).querySelectorAll('.day-col tbody > tr');
-    for(var j = 0; j < dayRows.length; j++){
-      var dtr = dayRows[j];
-      if(dtr.querySelector('.row-link')) continue;
-      var dcell = dtr.querySelector('td.act');
-      if(!dcell) continue;
-      var lb = document.createElement('button');
-      lb.type = 'button';
-      lb.className = 'row-link';
-      lb.setAttribute('data-action', 'add-row-link');
-      lb.title = '이 일정에 링크 넣기';
-      lb.setAttribute('aria-label', '이 일정에 링크 넣기');
-      lb.textContent = '🔗';
-      var delBtn = dcell.querySelector('.del');
-      if(delBtn) dcell.insertBefore(lb, delBtn);
-      else dcell.appendChild(lb);
     }
   }
   addGrips(app);
@@ -2500,17 +2497,56 @@
       m.classList.add('on');
       return;
     }
-    var addRL = t.closest('[data-action="add-row-link"]');
-    if(addRL){
+    var addCL = t.closest('[data-action="add-col-link"]');
+    if(addCL){
       e.preventDefault();
-      var tr = addRL.closest('tr');
-      var targetEd = tr ? (tr.querySelector('td:nth-child(2) .ed') || tr.querySelector('td .ed')) : null;
-      if(targetEd){
-        curEd = targetEd;
-        savedRange = null;
+      var col = addCL.closest('.day-col');
+      if(!col) return;
+      if(curEd && col.contains(curEd)){
         var fbL = document.getElementById('fbLink');
         if(fbL) fbL.click();
+        return;
       }
+      var url = window.prompt('연결할 링크 주소(URL)를 붙여 넣어 주세요', 'https://');
+      if(!url) return;
+      url = url.trim();
+      if(!url || url === 'https://' || url === 'http://') return;
+      if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) url = 'https://' + url;
+      var label = window.prompt('버튼에 보일 이름을 적어 주세요 (비우면 주소로 표시)', '');
+      if(label === null) label = '';
+      label = label.trim() || url.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+      if(label.length > 26) label = label.slice(0, 24) + '…';
+
+      var lbox = col.querySelector('.day-links');
+      if(!lbox){
+        lbox = document.createElement('div');
+        lbox.className = 'day-links';
+        var actWrap = col.querySelector('.day-actions');
+        if(actWrap && actWrap.parentNode){
+          actWrap.parentNode.insertBefore(lbox, actWrap.nextSibling);
+        } else {
+          col.appendChild(lbox);
+        }
+      }
+      var chip = document.createElement('span');
+      chip.className = 'link-chip';
+      chip.setAttribute('contenteditable', 'false');
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = '🔗 ' + label;
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'link-x';
+      x.setAttribute('data-action', 'del-link');
+      x.setAttribute('aria-label', '링크 삭제');
+      x.textContent = '✕';
+      chip.appendChild(a);
+      chip.appendChild(x);
+      lbox.appendChild(chip);
+      saveNow();
+      toast('<b>링크를 넣었어요</b>눌러서 바로 열 수 있어요.');
       return;
     }
     var addL = t.closest('[data-action="add-link"]');
@@ -2836,6 +2872,12 @@
     var nA = ensureNote(A), nB = ensureNote(B);
     if(nA && nB){ var nh = nA.innerHTML; nA.innerHTML = nB.innerHTML; nB.innerHTML = nh; }
 
+    var lA = A.querySelector('.day-links'), lB = B.querySelector('.day-links');
+    if(lA || lB){
+      if(!lA){ lA = document.createElement('div'); lA.className = 'day-links'; A.appendChild(lA); }
+      if(!lB){ lB = document.createElement('div'); lB.className = 'day-links'; B.appendChild(lB); }
+      var tmpL = lA.innerHTML; lA.innerHTML = lB.innerHTML; lB.innerHTML = tmpL;
+    }
     var pA = A.querySelector('.day-photos'), pB = B.querySelector('.day-photos');
     if(pA || pB){
       if(!pA){ pA = document.createElement('div'); pA.className = 'day-photos'; A.appendChild(pA); }
@@ -3537,7 +3579,7 @@
     if(!t || !t.closest) return;
     if(t.closest('[data-action="save"], [data-action="print"]')){ flushNow(); return; }
     /* 행·항목 추가/삭제·보기 전환은 input 이벤트가 없으므로 여기서도 올리기 예약 */
-    if(t.closest('[data-action="add-row"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"], [data-action="add-link"], [data-action="del-link"]')) queue();
+    if(t.closest('[data-action="add-row"], [data-action="del-row"], [data-action="add-chk"], [data-action="del-li"], [data-action="toggle-view"], [data-action="add-photo"], [data-action="del-photo"], [data-action="add-link"], [data-action="add-col-link"], [data-action="del-link"]')) queue();
   }, true);
 
   /* 초기화 — 이 기기와 클라우드를 함께 비운다(기존 초기화 버튼을 여기서 처리) */
