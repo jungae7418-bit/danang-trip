@@ -2689,6 +2689,21 @@
     photoMem[pid] = rec;
   }
 
+  function makeViewFromImg(img, cb){
+    var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+    if(!w || !h) return cb('');
+    var scale = Math.min(1, 420 / Math.max(w, h));
+    var q = 0.72, out = '';
+    for(var t = 0; t < 12; t++){
+      out = encodeCanvas(drawScaled(img, w * scale, h * scale), q);
+      if(!out) break;
+      if(out.length <= VIEW_CAP) break;
+      if(q > 0.6) q -= 0.06; else scale = scale * 0.82;
+      if(Math.min(w, h) * scale < 200) break;
+    }
+    cb(out);
+  }
+
   /* 화면용 썸네일만 먼저 받아 온다(0번 조각에 동봉돼 있음) */
   function loadPhotoView(pid, pkey, cb){
     if(!pid) return cb('');
@@ -2702,9 +2717,29 @@
       fetch(PHOTO_API + ids[0] + '?t=' + Date.now(), {cache: 'no-store'})
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(o){
-          var t = o && o.t;
-          if(t){ cachePhoto(pid, -1, '', t); idbPut('v:' + ids[0], t); }
-          cb(t || '');
+          if(o && o.t){ cachePhoto(pid, -1, '', o.t); idbPut('v:' + ids[0], o.t); return cb(o.t); }
+          /* 예전에 올린 사진은 썸네일이 없어서, 원본을 받아 만들어 두고 다음부터 바로 쓴다 */
+          loadPhoto(pid, pkey, function(full){
+            if(!full) return cb('');
+            var im = new Image();
+            im.onload = function(){
+              makeViewFromImg(im, function(view){
+                if(!view) return cb('');
+                cachePhoto(pid, -1, '', view);
+                idbPut('v:' + ids[0], view);
+                cb(view);
+                if(!keys[0]) return;
+                var b64 = full.slice(full.indexOf(',') + 1);
+                fetch(PHOTO_API + ids[0], {
+                  method: 'PUT',
+                  headers: {'Content-Type': 'application/json', 'X-Bin-Key': keys[0]},
+                  body: JSON.stringify({v: 1, at: Date.now(), n: ids.length, i: 0, img: b64.slice(0, CHUNK), t: view})
+                }).catch(function(){});
+              });
+            };
+            im.onerror = function(){ cb(''); };
+            im.src = full;
+          });
         })
         .catch(function(){ cb(''); });
     });
@@ -2815,6 +2850,7 @@
           if(pid && pkey){
             im.src = tiny;              /* 원본은 이미 사진 통에 있으니 표시만 바꾼다 */
             saveNow();
+            loadPhotoView(pid, pkey, function(view){ if(view) im.src = view; });
           } else {
             storePhoto(src, tiny, function(npid, npkey){
               if(!npid || npid.charAt(0) === 'l'){ im.__mig = false; return; }
