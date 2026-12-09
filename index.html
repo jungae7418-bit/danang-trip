@@ -5,6 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <title>다낭 3박 5일 여행계획표 — 작성틀</title>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-09 👀 보기 전용 모드 — 주소에 ?view=1 이 붙으면 켜진다.
+   예) https://jungae7418-bit.github.io/danang-trip/?view=1#sync=…
+
+   · 부모님 폰에서 '보기만' 하도록: 편집 버튼·손잡이를 숨기고 글자 수정을 막는다.
+   · 어떤 저장(클라우드 push · localStorage 쓰기 · 사진 통 생성/삭제)도 하지 않는다.
+   · 다만 '읽기'는 계속 한다 — 정애 님이 고치면 이 화면도 30초마다 저절로 최신이 된다.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var ON = /[?&]view=(1|view|read|readonly|ro|true)(&|$)/i.test(location.search || '');
+  window.__dpViewOnly = ON;
+  if(!ON) return;
+
+  var de = document.documentElement;
+  if(de.classList) de.classList.add('view-only'); else de.className += ' view-only';
+
+  /* 쓰기(내용 변경) 계열 버튼·손잡이는 클릭 단계에 닿기 전에 막는다 */
+  var MUTATE = '[data-action="save"],[data-action="reset"],[data-action="add-row"],' +
+    '[data-action="add-cost-sep"],[data-action="cycle-cur"],[data-action="del-row"],' +
+    '[data-action="add-chk"],[data-action="del-li"],[data-action="add-photo"],' +
+    '[data-action="del-photo"],[data-action="add-link"],[data-action="add-col-link"],' +
+    '[data-action="del-link"]';
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(!t.closest('.grip') && !t.closest(MUTATE)) return;
+    e.preventDefault(); e.stopPropagation();
+    if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('dragstart', function(e){ e.preventDefault(); }, true);
+  document.addEventListener('beforeinput', function(e){
+    var t = e.target;
+    if(t && (t.isContentEditable || /^(INPUT|TEXTAREA)$/.test(t.tagName))) e.preventDefault();
+  }, true);
+  document.addEventListener('paste', function(e){ e.preventDefault(); }, true);
+  document.addEventListener('drop', function(e){ e.preventDefault(); }, true);
+
+  /* 마지막 방어선: 보기 전용에서는 GET 이 아닌 요청(저장·삭제) 자체를 보내지 않는다.
+     이 화면은 읽기만 하면 되므로, 어떤 코드 경로가 남아 있어도 데이터가 바뀌지 않는다. */
+  if(window.fetch && !window.__dpViewFetch){
+    var origFetch = window.fetch;
+    window.fetch = function(input, init){
+      var m = (init && init.method) || (input && input.method) || 'GET';
+      if(String(m).toUpperCase() !== 'GET'){
+        try{ if(window.console && console.warn) console.warn('[보기 전용] 쓰기 요청을 막았습니다:', m, input); }catch(e){}
+        return Promise.reject(new Error('view_only_blocked'));
+      }
+      return origFetch.apply(window, arguments);
+    };
+    window.__dpViewFetch = true;
+  }
+
+  /* 이 기기에 저장된 내용이 있으면(=정애 님 폰) 불러오기 실패 때도 화면을 비우지 않는다 */
+  window.__dpViewHasLocal = false;
+  try{ window.__dpViewHasLocal = (localStorage.getItem('danang-plan-grid-v3') || '').length > 40; }catch(e){}
+
+  /* '불러오지 못했어요' 안내 — 제목이 없으면 감춘다 */
+  window.__dpViewNotice = function(title, sub, blank){
+    var el = document.getElementById('viewNotice');
+    if(!el) return;
+    if(!title){
+      el.innerHTML = '';
+      de.classList.remove('view-fail'); de.classList.remove('view-blank');
+      return;
+    }
+    el.innerHTML = '<div><b>' + String(title) + '</b><span class="vn-sub">' + String(sub || '') + '</span></div>' +
+      '<button type="button" id="viewReload">다시 시도</button>';
+    de.classList.add('view-fail');
+    if(blank) de.classList.add('view-blank'); else de.classList.remove('view-blank');
+    var b = document.getElementById('viewReload');
+    if(b) b.addEventListener('click', function(){ location.reload(); });
+  };
+})();
+</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -578,8 +654,71 @@
   /* 보기 전용 모드에서는 상단바를 고정하지 않는다 — 안내를 읽고 나면 사라져 일정이 넓게 보인다 */
   html:not(.js-ready) .toolbar{position:static; backdrop-filter:none}
   .hint-view{display:none}
+  .hint-ro{display:none}
   html:not(.js-ready) .hint-js{display:none}
   html:not(.js-ready) .hint-view{display:inline}
+
+  /* ══ 2026-12-09 👀 보기 전용 모드 (?view=1) ═════════════════════════
+     부모님께 보내는 화면. 읽기만 하고, 어떤 저장도 하지 않는다.
+     편집 버튼·손잡이·입력은 보이지도 눌리지도 않게 한다. */
+  .viewbadge{display:none}
+  html.view-only .viewbadge{
+    display:inline-flex; align-items:center; gap:4px;
+    background:var(--ocean-soft); color:var(--ocean-d); border:1px solid #cfe3e3;
+    border-radius:999px; padding:3px 10px; font-size:13px; font-weight:800;
+    letter-spacing:-.01em; white-space:nowrap;
+  }
+  html.view-only #status,
+  html.view-only [data-action="save"],
+  html.view-only [data-action="reset"],
+  html.view-only [data-help="1"],
+  html.view-only #syncCopy,
+  html.view-only #syncExport,
+  html.view-only #syncImport,
+  html.view-only #syncFile,
+  html.view-only #cloudState,
+  html.view-only .fmtbar,
+  html.view-only .grip,
+  html.view-only .del,
+  html.view-only .add,
+  html.view-only .photo-del,
+  html.view-only .cur-btn,
+  html.view-only .row-link,
+  html.view-only .link-x,
+  html.view-only .day-swap,
+  html.view-only .hint-js,
+  html.view-only #tip,
+  html.view-only .tip,
+  html.view-only .help-mask,
+  html.view-only .drag-ghost{display:none !important}
+  html.view-only .hint-view{display:none}
+  html.view-only .hint-ro{display:inline}
+  html.view-only .ed{cursor:auto}
+  html.view-only .ed:empty:before{content:none !important}
+  html.view-only .chk{cursor:default; opacity:1}
+  html.view-only .chk:disabled{opacity:1; accent-color:var(--ocean)}
+
+  /* 보기 전용 — 불러오지 못했을 때의 안내 */
+  .view-notice{
+    display:none; max-width:1560px; margin:0 auto 10px; padding:12px 14px;
+    background:#fff7e8; border:1px solid #efd6ac; border-radius:14px;
+    color:#7a4a12; font-size:13.5px; line-height:1.55; font-weight:600;
+    align-items:center; gap:10px 14px; flex-wrap:wrap;
+  }
+  html.view-fail .view-notice{display:flex}
+  .view-notice b{display:block; font-size:14.5px; color:#a2540e; margin-bottom:2px}
+  .view-notice .vn-sub{font-weight:500; color:#8b6330; font-size:13px}
+  .view-notice button{
+    margin-left:auto; border:1px solid #e0b272; background:#fff; color:#8a4c0f;
+    border-radius:999px; padding:7px 15px; font-family:inherit; font-size:13.5px;
+    font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  html.view-blank #app{display:none}
+
+  /* 보기 전용 — 처음 불러오는 동안 */
+  .vloading{display:none; margin:6px 2px 14px; font-size:14px; font-weight:700; color:var(--muted)}
+  html.view-loading .vloading{display:block}
+  html.view-loading #app{display:none}
 
   /* 지금 편집 중인 칸 */
   .ed-active{outline:2px solid #8fd0d1; outline-offset:1px}
@@ -639,6 +778,7 @@
   </div>
   <div class="tb-inner">
     <div class="brand">✈️ 다낭 여행계획표 <span class="badge">작성틀 · v2</span></div>
+    <span class="viewbadge" id="viewBadge">👀 보기 전용 · 수정은 안 됩니다</span>
     <span id="cloudState" class="syncchip none" role="status" title="폰·PC 클라우드 동기화 상태 — 누르면 설명">이 기기에만 저장</span>
     <div class="tb-btns">
       <span id="status" class="status">자동 저장 준비 중</span>
@@ -689,6 +829,8 @@
 </div>
 
 <div class="wrap">
+<div class="view-notice" id="viewNotice" role="alert"></div>
+<div class="vloading" id="viewLoading">⏳ 계획표를 불러오는 중이에요…</div>
 <div id="app">
 
   <!-- ══ 히어로: 제목 + 기본 정보 4칸 ══ -->
@@ -730,7 +872,7 @@
   <!-- ══ 일자별 일정: 가로 5열 (모바일은 탭) ══ -->
   <section class="panel">
     <div class="phead">
-      <h2><span class="ico">🗓</span>일자별 일정 <span class="sechint hint-js">칸을 눌러 고치고 · 꾹 눌러 끌면 순서 이동 · ＋로 행 추가</span><span class="sechint hint-view">보기 전용 · Safari로 열면 고칠 수 있어요</span></h2>
+      <h2><span class="ico">🗓</span>일자별 일정 <span class="sechint hint-js">칸을 눌러 고치고 · 꾹 눌러 끌면 순서 이동 · ＋로 행 추가</span><span class="sechint hint-view">보기 전용 · Safari로 열면 고칠 수 있어요</span><span class="sechint hint-ro">👀 보기 전용 화면이에요 · 내용은 저절로 최신으로 바뀝니다</span></h2>
       <div class="day-tabs" id="dayTabs">
         <button type="button" data-day-tab="0" class="on">12/31</button>
         <button type="button" data-day-tab="1">1/1</button>
@@ -1207,6 +1349,7 @@
 (function(){
   'use strict';
   var KEY = 'danang-plan-grid-v3';   /* 레이아웃이 바뀌어 저장 키를 새로 씀 (예전 세로형 저장분과 충돌 방지) */
+  var VIEW = !!window.__dpViewOnly;  /* ?view=1 — 보기 전용. 이 모드에서는 어떤 저장도 하지 않는다 */
   var app = document.getElementById('app');
   var statusEl = document.getElementById('status');
   var grid = document.getElementById('dayGrid');
@@ -1214,8 +1357,13 @@
   var viewBtn = document.getElementById('viewBtn');
   var storageOK = true;
   var resetting = false;
-  try { localStorage.setItem('__p_test__','1'); localStorage.removeItem('__p_test__'); }
-  catch(e){ storageOK = false; }
+  if(VIEW){
+    /* 보기 전용: 저장이 되는지 시험하려고 쓰지도 않는다 (읽기만 확인) */
+    try { localStorage.getItem('__p_test__'); } catch(e){ storageOK = false; }
+  } else {
+    try { localStorage.setItem('__p_test__','1'); localStorage.removeItem('__p_test__'); }
+    catch(e){ storageOK = false; }
+  }
 
   /* ── 숫자 유틸 ── */
   function parseAmt(v){
@@ -1389,6 +1537,7 @@
 
   var saveTimer = null;
   function persist(){
+    if(VIEW) return;   /* 보기 전용 — localStorage 에도 쓰지 않는다 */
     if(!storageOK){ setStatus('자동 저장 불가 · 인쇄/PDF로 보관'); return; }
     try {
       localStorage.setItem(KEY, snapshot());
@@ -1401,6 +1550,7 @@
     if(window.__dpAfterSave){ try{ window.__dpAfterSave(); }catch(e){} }
   }
   function save(now){
+    if(VIEW) return;
     if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
     if(now){ persist(); return; }
     saveTimer = setTimeout(persist, 600);
@@ -1612,6 +1762,7 @@
   document.documentElement.classList.add('js-ready');
   recalcAll();
   if(!storageOK) setStatus('자동 저장 불가 · 인쇄/PDF로 보관');
+  else if(VIEW) setStatus('보기 전용');
   else if(restored) setStatus('불러옴 · ' + timeStr());
   else setStatus('자동 저장 켜짐');
 
@@ -1799,7 +1950,7 @@
 
   /* 저장 안 된 마지막 입력 보호 */
   function flush(){
-    if(!storageOK || resetting || window.__dpResetting) return;
+    if(VIEW || !storageOK || resetting || window.__dpResetting) return;
     try { localStorage.setItem(KEY, snapshot()); } catch(e){}
   }
   window.addEventListener('pagehide', flush);
@@ -1840,6 +1991,7 @@
 
   var app = document.getElementById('app');
   if(!app) return;
+  var VIEW = !!window.__dpViewOnly;   /* ?view=1 보기 전용 — 끌기·글자 편집을 아예 켜지 않는다 */
   var statusEl = document.getElementById('status');
   var liveEl   = document.getElementById('liveMsg');
 
@@ -1911,7 +2063,7 @@
       cell.insertBefore(g, cell.firstChild);
     }
   }
-  addGrips(app);
+  if(!VIEW) addGrips(app);
 
   /* ══════════════════════════════════════════════════════════════
      ① 순서 이동 (Pointer Events)
@@ -2471,6 +2623,7 @@
 
   var lastScan = 0;
   function noticeChange(){
+    if(VIEW) return;
     updateBar();
     var now = Date.now();
     if(now - lastScan > 1200){
@@ -2504,6 +2657,7 @@
   }
 
   document.addEventListener('focusin', function(e){
+    if(VIEW) return;
     var ed = edFrom(e.target);
     if(ed){ curEd = ed; savedRange = null; markActive(ed); showBar(true); updateBar(); }
     else if(fb && fb.contains(e.target)){ /* 막대 조작 중 */ }
@@ -2737,7 +2891,7 @@
                 cachePhoto(pid, -1, '', view);
                 idbPut('v:' + ids[0], view);
                 cb(view);
-                if(!keys[0]) return;
+                if(VIEW || !keys[0]) return;   /* 보기 전용 — 썸네일을 사진 통에 되쓰지 않는다 */
                 var b64 = full.slice(full.indexOf(',') + 1);
                 fetch(PHOTO_API + ids[0], {
                   method: 'PUT',
@@ -2786,6 +2940,7 @@
 
   /* 사진 전용 통들이 30일 만료되지 않게 5일에 한 번씩 수명을 늘린다 */
   function touchPhotoBins(){
+    if(VIEW) return;   /* 보기 전용 — 사진 통 만료 시계도 건드리지 않는다 */
     var imgs = document.querySelectorAll('#app .photo-item img[data-pkey]');
     var now = Date.now(), DAY = 86400000;
     for(var i = 0; i < imgs.length; i++){
@@ -2845,6 +3000,7 @@
     cb(out);
   }
   function migrateInlinePhotos(){
+    if(VIEW) return;   /* 보기 전용 — 사진 통을 만들거나 고치지 않는다 */
     var imgs = document.querySelectorAll('#app .photo-item img');
     for(var i = 0; i < imgs.length; i++){
       (function(im){
@@ -3205,7 +3361,7 @@
   window.addEventListener('load', function(){ updateBar(); });
 
   /* 2026-12-02 ☁️ 동기화 스크립트에서 다시 그린 뒤 순서 손잡이를 다시 붙일 수 있게 */
-  window.__dpGrips = function(){ try{ addGrips(app); if(window.__dpMove) window.__dpMove.syncUi(); }catch(e){} };
+  window.__dpGrips = function(){ if(VIEW) return; try{ addGrips(app); if(window.__dpMove) window.__dpMove.syncUi(); }catch(e){} };
 })();
 </script>
 
@@ -3229,6 +3385,7 @@
 
   var app = document.getElementById('app');
   if(!app) return;
+  var VIEW = !!window.__dpViewOnly;   /* ?view=1 보기 전용 */
 
   var FALLBACK = ['12/31','1/1','1/2','1/3','1/4'];
 
@@ -3636,6 +3793,7 @@
 
   /* ── 화면 위 안내 문구 · [🔁 날 맞바꾸기] 버튼 ────────────── */
   function syncUi(){
+    if(VIEW) return;   /* 보기 전용 — 날 맞바꾸기 버튼·끌기 안내를 만들지 않는다 */
     var g = grid();
     if(!g) return;
     var panel = g.closest('.panel');
@@ -3739,7 +3897,7 @@
   try{ syncUi(); }catch(e){}
   try{
     var HINT_KEY = 'danang-move-hint-v1';
-    if(!localStorage.getItem(HINT_KEY) && localStorage.getItem('danang-plan-tip-v1') === '1'){
+    if(!VIEW && !localStorage.getItem(HINT_KEY) && localStorage.getItem('danang-plan-tip-v1') === '1'){
       var tries = 0;
       function showHintOnce(){
         var st = byId('syncTip'), tp = byId('tip');
@@ -3781,6 +3939,7 @@
 
   var app   = document.getElementById('app');
   var chip  = document.getElementById('cloudState');
+  var VIEW  = !!window.__dpViewOnly;   /* ?view=1 보기 전용 — 읽기만 하고 올리지 않는다 */
   var cfg   = null;
   var lastAt = 0;        /* 이 기기가 마지막으로 본 클라우드 updatedAt */
   var lastTouch = 0;
@@ -3861,6 +4020,8 @@
   function loadCfg(){
     var c = null, m = /#sync=([^:&\s]+):([^&\s]+)/.exec(location.hash || '');
     if(m){ c = {id: m[1], key: m[2]}; }
+    /* 보기 전용: 주소에 있는 동기화 링크만 쓴다. 이 기기에 저장된 다른 통을 따라가지 않고, 설정도 저장하지 않는다 */
+    if(VIEW) return c;
     if(!c){
       try{
         var raw = localStorage.getItem(CFG_KEY);
@@ -3880,13 +4041,14 @@
     return c;
   }
   function loadMeta(){
+    if(VIEW) return;
     try{
       var m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
       if(m && cfg && m.id === cfg.id){ lastAt = Number(m.at) || 0; lastTouch = Number(m.touch) || 0; }
     }catch(e){}
   }
   function saveMeta(){
-    if(!cfg) return;
+    if(!cfg || VIEW) return;
     try{ localStorage.setItem(META_KEY, JSON.stringify({id: cfg.id, at: lastAt, touch: lastTouch})); }catch(e){}
   }
 
@@ -3912,6 +4074,7 @@
     return app ? app.innerHTML : '';
   }
   function busy(){
+    if(VIEW) return false;   /* 보기 전용에서는 입력 중이어도 최신 내용을 받아도 된다 */
     var ae = document.activeElement;
     if(ae && (ae.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) return true;
     if(document.body && document.body.classList.contains('is-dragging')) return true;
@@ -3925,7 +4088,7 @@
     var before = app.innerHTML;
     if(norm(before) === norm(html)) { lastAt = Math.max(lastAt, at || 0); saveMeta(); return false; }
     var v = viewState(), y = window.pageYOffset || 0;
-    try{ localStorage.setItem(OLD_KEY, before); }catch(e){}
+    if(!VIEW){ try{ localStorage.setItem(OLD_KEY, before); }catch(e){} }
     applying = true;
     try{
       app.innerHTML = html;
@@ -3938,14 +4101,19 @@
       if(window.__dpRefresh) window.__dpRefresh();
       if(window.__dpGrips)   window.__dpGrips();
       restoreView(v);
-      try{ localStorage.setItem(LS_KEY, app.innerHTML); }catch(e){}
-      try{ if(window.__dpPhotos){ setTimeout(function(){ window.__dpPhotos.migrate(); window.__dpPhotos.prefetch(); }, 500); setTimeout(window.__dpPhotos.touch, 1500); } }catch(e){}
-      try{ var st = byId('status'); if(st) st.textContent = '불러옴 · ' + hhmm(); }catch(e){}
+      if(!VIEW){
+        try{ localStorage.setItem(LS_KEY, app.innerHTML); }catch(e){}
+        try{ if(window.__dpPhotos){ setTimeout(function(){ window.__dpPhotos.migrate(); window.__dpPhotos.prefetch(); }, 500); setTimeout(window.__dpPhotos.touch, 1500); } }catch(e){}
+      } else {
+        /* 보기 전용: 사진 통을 만들지 않고, 이미 있는 사진만 미리 받아 둔다 */
+        try{ if(window.__dpPhotos && window.__dpPhotos.prefetch) setTimeout(window.__dpPhotos.prefetch, 500); }catch(e){}
+      }
+      try{ var st = byId('status'); if(st) st.textContent = VIEW ? '보기 전용' : ('불러옴 · ' + hhmm()); }catch(e){}
     } finally { applying = false; }
     try{ window.scrollTo(0, y); }catch(e){}
     lastAt = Math.max(lastAt, at || 0);
     saveMeta();
-    if(!quiet) say('<b>다른 기기에서 고친 최신 내용을 불러왔어요</b>이 기기에 있던 내용은 백업해 뒀어요.' +
+    if(!quiet && !VIEW) say('<b>다른 기기에서 고친 최신 내용을 불러왔어요</b>이 기기에 있던 내용은 백업해 뒀어요.' +
                    '<button type="button" class="tip-b" data-sync-undo="1">되돌리기</button>', 6000);
     return true;
   }
@@ -3992,6 +4160,7 @@
 
   /* ── 클라우드에 올리기 ────────────────────────────────────── */
   function push(sameAt){
+    if(VIEW) return;   /* 보기 전용 — 클라우드에 절대 올리지 않는다 */
     if(!cfg || !app || gone) return;
     var at = sameAt ? (lastAt || millis()) : millis();
     /* 간직하지 않을 표시(편집 중 테두리·끌기 표시)는 클라우드에 남기지 않는다 */
@@ -4057,6 +4226,7 @@
       if(!r.ok){ var e2 = new Error('HTTP ' + r.status); e2.code = r.status; throw e2; }
       return r.json();
     }).then(function(obj){
+      if(VIEW) document.documentElement.classList.remove('view-loading');
       var at = (obj && typeof obj.updatedAt === 'number') ? obj.updatedAt : 0;
       if(obj && obj.v === 3 && Array.isArray(obj.chunks)){
         return Promise.all(obj.chunks.map(function(ch){
@@ -4078,6 +4248,12 @@
       var at   = res.at;
       var html = data.replace(/\s(?:ed-active|drag-src|just-moved)(?=["\s]|$)/g, '');
       if(data.length < 40){
+        if(VIEW){
+          /* 보기 전용: 빈 통이면 올리지 않고 안내만 한다 */
+          if(window.__dpViewNotice) window.__dpViewNotice('아직 저장된 계획표가 없어요',
+            '정애 님이 저장하면 이 화면에 저절로 나타납니다.', !window.__dpViewHasLocal);
+          return;
+        }
         /* 아직 비어 있는 통 → 지금 이 기기 내용을 올려 기준을 만든다 */
         if(initial){ push(false); }
         else { okNow(); }
@@ -4085,7 +4261,7 @@
       }
       if(at > lastAt){
         dbg('pull newer at=' + at);
-        applyHtml(data, at, false);
+        applyHtml(data, at, !!VIEW);
         setChip('ok', '☁️ 동기화됨 · ' + hhmm());
       } else {
         lastAt = Math.max(lastAt, at);
@@ -4096,19 +4272,30 @@
         if(norm(html) === norm(lastPushed)) keepAlive();
         else lastPushed = '';   /* 클라우드 내용이 내가 올린 것과 다르면 다음 저장 때 다시 올린다 */
       }
+      if(VIEW && window.__dpViewNotice) window.__dpViewNotice(null);
     }).catch(function(err){
+      if(VIEW) document.documentElement.classList.remove('view-loading');
       if(err && err.code === 404){
         gone = true;
         setChip('off', '⚠️ 동기화 만료 · 이 기기에만 저장');
+        if(VIEW && window.__dpViewNotice) window.__dpViewNotice('계획표를 찾지 못했어요',
+          '링크가 만료됐거나 주소가 바뀌었어요. 정애 님께 새 링크를 받아 주세요.', !window.__dpViewHasLocal);
       } else if(initial){
         setChip('off', '⚠️ 오프라인 · 이 기기에만 저장');
+        if(VIEW && window.__dpViewNotice){
+          var noDec = !!(err && err.message === 'no_decompression');
+          window.__dpViewNotice(
+            noDec ? '이 브라우저에서는 계획표를 열 수 없어요' : '계획표를 불러오지 못했어요',
+            noDec ? 'Safari 나 Chrome 최신 버전으로 열어 주세요.' : '인터넷 연결을 확인하고 다시 시도해 주세요.',
+            !window.__dpViewHasLocal);
+        }
       }
     });
   }
 
   /* 30일 동안 저장이 없으면 통이 사라진다 — 같은 내용으로 시계만 늘려 둔다 */
   function keepAlive(){
-    if(!cfg || gone) return;
+    if(VIEW || !cfg || gone) return;
     var t = millis();
     if(lastTouch && (t - lastTouch) < KEEP_MS) return;
     lastTouch = t;
@@ -4118,12 +4305,13 @@
 
   /* ── 고치면 올리기 (0.6초 뒤 · 저장 버튼은 바로) ──────────── */
   function queue(){
-    if(!cfg || applying || gone){ dbg('queue blocked cfg=' + !!cfg + ' applying=' + applying + ' gone=' + gone); return; }
+    if(VIEW || !cfg || applying || gone){ dbg('queue blocked cfg=' + !!cfg + ' applying=' + applying + ' gone=' + gone); return; }
     dbg('queue');
     if(timer) clearTimeout(timer);
     timer = setTimeout(function(){ timer = null; push(false); }, DEBOUNCE);
   }
   function flushNow(){
+    if(VIEW) return;
     if(timer){ clearTimeout(timer); timer = null; }
     push(false);
   }
@@ -4264,16 +4452,24 @@
   cfg = loadCfg();
   if(!cfg){
     setChip('none', '이 기기에만 저장');
+    if(VIEW && window.__dpViewNotice) window.__dpViewNotice('계획표를 불러오지 못했어요',
+      '정애 님께 받은 링크 주소를 그대로 열어야 합니다. 주소가 잘리지 않았는지 확인해 주세요.',
+      !window.__dpViewHasLocal);
   } else {
     loadMeta();
     setChip('saving', '⏳ 불러오는 중...');
+    if(VIEW && !window.__dpViewHasLocal){
+      /* 부모님 폰처럼 저장된 내용이 없으면, 틀 화면이 잠깐 보이지 않게 불러올 때까지 가린다 */
+      document.documentElement.classList.add('view-loading');
+    }
     pull(true);
   }
 
-  /* 잠시마다 · 화면으로 돌아올 때 · 창을 다시 볼 때 최신 내용 확인 */
+  /* 잠시마다 · 화면으로 돌아올 때 · 창을 다시 볼 때 최신 내용 확인
+     (보기 전용은 30초마다 — 오래 열어 둔 부모님 화면도 저절로 최신이 된다) */
   setInterval(function(){
     if(document.visibilityState === 'visible' && cfg && !gone) pull(false);
-  }, POLL_MS);
+  }, VIEW ? 30000 : POLL_MS);
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'visible' && cfg && !gone && (millis() - lastPull) > 4000) pull(false);
   });
@@ -4287,6 +4483,66 @@
     /* 마지막 입력이 아직 안 올라갔으면 편집이 끝난 뒤이므로 바로 올린다 */
     if(timer){ clearTimeout(timer); timer = null; push(false); }
   });
+})();
+</script>
+
+<script>
+/* 2026-12-09 👀 보기 전용(?view=1) — 화면에서 편집 요소를 실제로 없앤다.
+   · 글자 칸의 contenteditable 제거 → 눌러도 수정되지 않는다(보기만).
+   · 체크박스는 상태만 보이고 disabled, 금액 입력은 readOnly.
+   · 동기화가 화면을 다시 그린 뒤(__dpRefresh)에도 매번 다시 적용한다. */
+(function(){
+  'use strict';
+  if(!window.__dpViewOnly) return;
+  var app = document.getElementById('app');
+
+  function applyView(){
+    if(!app) return;
+    var eds = app.querySelectorAll('[contenteditable]');
+    for(var i = 0; i < eds.length; i++){
+      eds[i].removeAttribute('contenteditable');
+      if(eds[i].classList) eds[i].classList.remove('ed-active');
+    }
+    var cbs = app.querySelectorAll('input[type=checkbox]');
+    for(var j = 0; j < cbs.length; j++){
+      cbs[j].disabled = true;
+      cbs[j].tabIndex = -1;
+    }
+    var ins = app.querySelectorAll('input:not([type=checkbox]), textarea');
+    for(var k = 0; k < ins.length; k++){
+      ins[k].readOnly = true;
+      ins[k].tabIndex = -1;
+    }
+    var junk = app.querySelectorAll('.grip, .photo-del, .cur-btn, .day-swap, .link-x');
+    for(var m = 0; m < junk.length; m++){
+      junk[m].setAttribute('tabindex', '-1');
+      junk[m].setAttribute('aria-hidden', 'true');
+    }
+    app.setAttribute('aria-readonly', 'true');
+  }
+
+  var origRefresh = window.__dpRefresh;
+  window.__dpRefresh = function(){
+    if(origRefresh){ try{ origRefresh.apply(this, arguments); }catch(e){} }
+    applyView();
+  };
+  window.__dpGrips = applyView;   /* 보기 전용에서는 손잡이·맞바꾸기 버튼을 다시 만들지 않는다 */
+
+  applyView();
+  if(document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', applyView);
+  else applyView();
+  window.addEventListener('load', applyView);
+  setTimeout(applyView, 400);
+  setTimeout(applyView, 1500);
+
+  /* 15초가 지나도 불러오는 중이면 솔직하게 안내한다 */
+  setTimeout(function(){
+    var d = document.documentElement;
+    if(!d.classList.contains('view-loading')) return;
+    d.classList.remove('view-loading');
+    if(window.__dpViewNotice) window.__dpViewNotice('계획표를 불러오지 못했어요',
+      '인터넷 연결을 확인하고 다시 시도해 주세요.', !window.__dpViewHasLocal);
+  }, 15000);
 })();
 </script>
 
