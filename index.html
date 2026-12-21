@@ -3016,7 +3016,7 @@
     if(!w || !h) return cb('');
     var scale = Math.min(1, 420 / Math.max(w, h));
     /* 2026-12-21 결과가 VIEW_CAP을 넘으면 사진 통 0번 조각과 합쳐 100KB를 넘어 413이 난다 — 반드시 VIEW_CAP 이하로 */
-    var v = encodeShrinking(img, w * scale, h * scale, 0.72, 0.52, VIEW_CAP, 120, 22, 0.82, true);
+    var v = encodeShrinking(img, w * scale, h * scale, 0.72, 0.45, VIEW_CAP, 120, 24, 0.82, true);
     if(v && v.length > VIEW_CAP){
       /* 해상도를 최소치까지 줄여도 넘으면 한 번 더 작게(48px) 시도한다 */
       v = encodeShrinking(img, 48, 48 * (h / w), 0.5, 0.4, VIEW_CAP, 16, 6, 0.8, true);
@@ -3053,6 +3053,7 @@
       fetch(PHOTO_API + ids[0] + '?t=' + Date.now(), {cache: 'no-store'})
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(o){
+          if(o && o.k){ var rk = photoMem[pid] || {}; rk.c0 = o.k; photoMem[pid] = rk; }
           if(o && o.t){ cachePhoto(pid, -1, '', o.t); idbPut('v:' + ids[0], o.t); return cb(o.t); }
           /* 예전에 올린 사진은 썸네일이 없어서, 원본을 받아 만들어 두고 다음부터 바로 쓴다 */
           loadPhoto(pid, pkey, function(full){
@@ -3144,7 +3145,6 @@
           var b64 = full.slice(full.indexOf(',') + 1);
           var view = (photoMem[pid] && photoMem[pid].view) || '';
           var c0 = (photoMem[pid] && photoMem[pid].c0) || CHUNK;
-          if(view.length > T_BASE && c0 === CHUNK) return;   /* 조각 경계를 모르면 덮어쓰지 않는다 */
           for(var j = 0; j < tids.length; j++){
             if(!tkeys[j]) continue;
             var start = j === 0 ? 0 : c0 + (j - 1) * CHUNK;
@@ -3285,7 +3285,7 @@
     fr.onerror = function(){ cb(null); };
     try{ fr.readAsDataURL(file); }catch(e){ cb(null); }
   }
-  function compressImgEl(img, maxDim, quality, cb, maxChars, minDim, forceCap){
+  function compressImgEl(img, maxDim, quality, cb, maxChars, minDim, forceCap, qMin){
     if(!img) return cb('');
     var cap = maxChars || 42000;
     var floorDim = minDim || 150;
@@ -3294,7 +3294,7 @@
       if(w >= h){ h = Math.round(h * maxDim / w); w = maxDim; }
       else { w = Math.round(w * maxDim / h); h = maxDim; }
     }
-    cb(encodeShrinking(img, w, h, quality, 0.62, cap, floorDim, 16, 0.8, !!forceCap));
+    cb(encodeShrinking(img, w, h, quality, qMin || 0.62, cap, floorDim, 16, 0.8, !!forceCap));
   }
   function compressImage(file, maxDim, quality, cb, maxChars, minDim){
     decodeImageFile(file, function(img){ compressImgEl(img, maxDim, quality, cb, maxChars, minDim); });
@@ -3306,7 +3306,7 @@
     compressImgEl(img, t[0], t[1], function(out){
       if(out) return cb(out);
       tryTiers(img, tiers, i + 1, cb);
-    }, t[2], t[3], t[4]);
+    }, t[2], t[3], t[4], t[5]);
   }
 
   function pickTargetCol(){
@@ -3349,7 +3349,7 @@
       if(!img){ done('fail'); return; }
       compressImgEl(img, 150, 0.55, function(tiny){
         if(!tiny){ done('fail'); return; }
-        tryTiers(img, [[420, 0.72, VIEW_CAP, 200, true], [340, 0.70, VIEW_CAP, 160, true], [260, 0.66, VIEW_CAP, 120, true]], 0, function(view){
+        tryTiers(img, [[420, 0.72, VIEW_CAP, 200, true, 0.45], [340, 0.70, VIEW_CAP, 160, true, 0.45], [260, 0.66, VIEW_CAP, 120, true, 0.45]], 0, function(view){
           if(!view){ done('fail'); return; }
           tryTiers(img, [[1600, 0.86, FULL_CAP, 400], [1200, 0.84, FULL_CAP, 300], [800, 0.80, FULL_CAP, 200]], 0, function(full){
             if(!full){ done('fail'); return; }
