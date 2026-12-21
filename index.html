@@ -2831,22 +2831,57 @@
   function canWebp(){ return false; }
   function encodeCanvas(cv, q){
     var s = '';
+    function valid(v){ return typeof v === 'string' && v.indexOf('data:image/') === 0 && v.length > 60; }
     try{
       if(canWebp()) s = cv.toDataURL('image/webp', q);
-      if(!s || s.indexOf('data:image/') !== 0) s = cv.toDataURL('image/jpeg', q);
+      if(!valid(s)) s = cv.toDataURL('image/jpeg', q);
     }catch(e){
       try{ s = cv.toDataURL('image/jpeg', q); }catch(e2){ s = ''; }
     }
-    return s;
+    return valid(s) ? s : '';
   }
+  /* 2026-12-21 아이폰 Safari 캔버스 메모리 한도 대비: 캔버스 하나를 돌려 쓰고, 인코딩 직후 비워서 돌려준다 */
+  var encCanvas = null;
   function drawScaled(img, w, h){
-    var cv = document.createElement('canvas');
+    var cv = encCanvas || (encCanvas = document.createElement('canvas'));
     cv.width = Math.max(1, Math.round(w));
     cv.height = Math.max(1, Math.round(h));
     var ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(img, 0, 0, cv.width, cv.height);
     return cv;
+  }
+  function releaseCanvas(cv){
+    try{ cv.width = 0; cv.height = 0; }catch(e){}
+  }
+  /* 축소해서 그린 뒤 바로 JPEG 문자열로 — 끝나면 캔버스를 비운다 */
+  function encodeScaled(img, w, h, q){
+    var cv = null;
+    try{
+      cv = drawScaled(img, w, h);
+      return encodeCanvas(cv, q);
+    }catch(e){ return ''; }
+    finally{ if(cv) releaseCanvas(cv); }
+  }
+  /* 크기·화질을 줄여 가며 목표 용량 안에 들어오게 인코딩한다.
+     빈 문자열(캔버스 실패)이 나오면 그 자리에서 멈추지 않고 더 낮은 해상도로 다시 시도한다. */
+  function encodeShrinking(img, w, h, quality, qMin, cap, floorDim, maxTries, shrink){
+    var scale = 1, q = quality, out = '', best = '';
+    for(var t = 0; t < maxTries; t++){
+      out = encodeScaled(img, w * scale, h * scale, q);
+      if(out){
+        best = out;
+        if(out.length <= cap) break;
+        if(q > qMin) q = Math.max(qMin, q - 0.06);
+        else scale = scale * shrink;
+      } else {
+        /* 인코딩 실패 — 화질을 낮추고 해상도를 한 단계 더 줄여 다시 시도 */
+        q = qMin;
+        scale = scale * shrink;
+      }
+      if(Math.min(w, h) * scale < floorDim) break;
+    }
+    return best;
   }
   /* ── 사진: 계획표에는 아주 작은 표시만, 진짜 화질은 사진마다 따로 보관 ── */
   var PHOTO_API = 'https://jsonstorage.com/';
@@ -2895,9 +2930,13 @@
   }
 
   /* 원본을 사진 전용 통에 나눠 올린다 — 실패하면 이 기기에만 보관 */
-  function storePhoto(fullUrl, viewUrl, cb){
+  function storePhoto(fullUrl, viewUrl, cb, opts){
+    opts = opts || {};
     var localId = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    function keepLocal(){ idbPut(localId, fullUrl, function(){ cb(localId, ''); }); }
+    function keepLocal(){
+      if(opts.quiet){ cb('', ''); return; }   /* 자동 재시도 — 조용히 실패만 알린다 */
+      idbPut(localId, fullUrl, function(){ cb(localId, ''); });
+    }
     if(navigator.onLine === false){ keepLocal(); return; }
     var b64 = fullUrl.indexOf('data:image/') === 0 ? fullUrl.slice(fullUrl.indexOf(',') + 1) : fullUrl;
     var parts = [];
@@ -2907,26 +2946,41 @@
     function finish(){
       if(called) return;
       called = true;
-      if(failed){ keepLocal(); return; }
+      if(failed){
+        /* 실패한 사진은 다른 기기에 없을 수 있으니, 이미 만들어진 조각 통은 지워 둔다 */
+        for(var j = 0; j < ids.length; j++){
+          if(ids[j] && keys[j]) fetch(PHOTO_API + ids[j], {method: 'DELETE', headers: {'X-Bin-Key': keys[j]}}).catch(function(){});
+        }
+        keepLocal();
+        return;
+      }
       cb(ids.join(','), keys.join(','));
     }
+    function doneOne(){ if(--left === 0) finish(); }
     for(var i = 0; i < parts.length; i++){
       (function(idx){
         var payload = {v: 1, at: Date.now(), n: parts.length, i: idx, img: parts[idx]};
         if(idx === 0 && viewUrl) payload.t = viewUrl;   /* 0번 조각에 화면용 썸네일 동봉 */
-        fetch(PHOTO_API, {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(payload)
-        }).then(function(r){
-          if(!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        }).then(function(o){
-          if(!o || !o.id) throw new Error('no id');
-          ids[idx] = o.id; keys[idx] = o.key || '';
-        }).catch(function(){ failed = true; }).then(function(){
-          if(--left === 0) finish();
-        });
+        var attempt = 0;
+        function send(){
+          fetch(PHOTO_API, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+          }).then(function(r){
+            if(!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          }).then(function(o){
+            if(!o || !o.id) throw new Error('no id');
+            ids[idx] = o.id; keys[idx] = o.key || '';
+            doneOne();
+          }).catch(function(){
+            /* 2026-12-21 한 번 더 시도(800ms 뒤) — 일시적인 네트워크 끊김 대비 */
+            if(attempt < 1){ attempt++; setTimeout(send, 800); }
+            else { failed = true; doneOne(); }
+          });
+        }
+        send();
       })(i);
     }
   }
@@ -2940,18 +2994,10 @@
   }
 
   function makeViewFromImg(img, cb){
-    var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+    var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
     if(!w || !h) return cb('');
     var scale = Math.min(1, 420 / Math.max(w, h));
-    var q = 0.72, out = '';
-    for(var t = 0; t < 12; t++){
-      out = encodeCanvas(drawScaled(img, w * scale, h * scale), q);
-      if(!out) break;
-      if(out.length <= VIEW_CAP) break;
-      if(q > 0.6) q -= 0.06; else scale = scale * 0.82;
-      if(Math.min(w, h) * scale < 200) break;
-    }
-    cb(out);
+    cb(encodeShrinking(img, w * scale, h * scale, 0.72, 0.60, VIEW_CAP, 200, 12, 0.82));
   }
 
   /* 화면용 썸네일만 먼저 받아 온다(0번 조각에 동봉돼 있음) */
@@ -2959,7 +3005,23 @@
     if(!pid) return cb('');
     var rec = photoMem[pid];
     if(rec && rec.view) return cb(rec.view);
-    if(pid.charAt(0) === 'l' || !pkey) return cb('');
+    if(pid.charAt(0) === 'l'){
+      /* 2026-12-21 이 기기에만 남은 사진 — IndexedDB의 원본에서 썸네일을 만든다 */
+      idbGet(pid, function(full){
+        if(!full || full.indexOf('data:image/') !== 0) return cb('');
+        var im = new Image();
+        im.onload = function(){
+          makeViewFromImg(im, function(view){
+            if(view) cachePhoto(pid, -1, '', view);
+            cb(view || '');
+          });
+        };
+        im.onerror = function(){ cb(''); };
+        im.src = full;
+      });
+      return;
+    }
+    if(!pkey) return cb('');
     var ids = pid.split(','), keys = pkey.split(',');
     if(!ids[0]) return cb('');
     idbGet('v:' + ids[0], function(hit){
@@ -2999,7 +3061,15 @@
     if(!pid) return cb('');
     var rec0 = photoMem[pid];
     if(rec0 && rec0.full) return cb(rec0.full);
-    if(pid.charAt(0) === 'l' || !pkey) return cb('');
+    if(pid.charAt(0) === 'l'){
+      /* 2026-12-21 이 기기에만 있는 사진(사진 통 저장 실패) — IndexedDB에서 읽는다 */
+      idbGet(pid, function(hit){
+        if(hit && typeof hit === 'string' && hit.indexOf('data:image/') === 0){ cachePhoto(pid, -1, hit, ''); return cb(hit); }
+        cb('');
+      });
+      return;
+    }
+    if(!pkey) return cb('');
     idbGet(pid, function(hit){
       if(hit){ cachePhoto(pid, -1, hit, ''); return cb(hit); }
       var ids = pid.split(','), left = ids.length, bad = false, out = new Array(ids.length);
@@ -3064,6 +3134,11 @@
     for(var i = 0; i < imgs.length; i++){
       (function(im){
         var pid = im.getAttribute('data-pid'), pkey = im.getAttribute('data-pkey') || '';
+        if(pid.charAt(0) === 'l'){
+          /* 이 기기에만 있는 사진은 큰 썸네일을 계획표 안에 인라인으로 덮어쓰지 않는다(계획표 통이 커짐). 원본만 읽어 둔다 */
+          loadPhoto(pid, pkey, function(){});
+          return;
+        }
         loadPhotoView(pid, pkey, function(view){
           if(view && view.length > (im.getAttribute('src') || '').length){ im.src = view; }
         });
@@ -3073,27 +3148,30 @@
   }
   /* 예전 방식으로 계획표 안에 크게 들어와 있는 사진을 작은 표시로 바꾼다 */
   function makeTinyFromImg(img, cb){
-    var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+    var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
     if(!w || !h) return cb('');
     var scale = Math.min(1, 150 / Math.max(w, h));
-    var q = 0.55, out = '';
-    for(var t = 0; t < 8; t++){
-      out = encodeCanvas(drawScaled(img, w * scale, h * scale), q);
-      if(!out) break;
-      if(out.length <= TINY_CAP) break;
-      if(q > 0.42) q -= 0.06; else scale = scale * 0.8;
-      if(Math.min(w, h) * scale < 60) break;
-    }
-    cb(out);
+    cb(encodeShrinking(img, w * scale, h * scale, 0.55, 0.42, TINY_CAP, 60, 8, 0.8));
   }
   function migrateInlinePhotos(){
     if(VIEW) return;   /* 보기 전용 — 사진 통을 만들거나 고치지 않는다 */
     var imgs = document.querySelectorAll('#app .photo-item img');
+    var needLater = false;
     for(var i = 0; i < imgs.length; i++){
       (function(im){
         if(im.__mig) return;
         var src = im.getAttribute('src') || '';
         if(src.length <= 6000 || src.indexOf('data:image/') !== 0) return;
+        /* 2026-12-21 이미 200px 이하로 줄어 있는 초소형 표시는 원본 사진이 아니라 미리보기다.
+           (사진 첨부가 실패해 초소형만 남은 경우가 여기 해당) 옛 대용량 사진으로 오인해
+           새 사진 통을 만들지 않는다. */
+        var nw = im.naturalWidth || 0, nh = im.naturalHeight || 0;
+        if(!nw || !nh){
+          /* 아직 이미지를 읽는 중이면 조금 뒤 다시 본다 */
+          if((im.__migWait = (im.__migWait || 0) + 1) <= 3) needLater = true;
+          return;
+        }
+        if(nw <= 200 && nh <= 200) return;
         im.__mig = true;
         makeTinyFromImg(im, function(tiny){
           if(!tiny){ im.__mig = false; return; }
@@ -3114,43 +3192,86 @@
         });
       })(imgs[i]);
     }
+    if(needLater) setTimeout(migrateInlinePhotos, 800);
   }
 
-  window.__dpPhotos = {prefetch: prefetchPhotos, touch: touchPhotoBins, load: loadPhoto, migrate: migrateInlinePhotos};
+  /* 2026-12-21 사진 통 저장에 실패해 이 기기에만('l…') 남은 사진을, 온라인이 되면 조용히 다시 올려 본다 */
+  function retryLocalPhotos(){
+    if(VIEW) return;
+    if(navigator.onLine === false) return;
+    var imgs = document.querySelectorAll('#app .photo-item img[data-pid^="l"]');
+    for(var i = 0; i < imgs.length; i++){
+      (function(im){
+        if(im.__lretry) return;
+        var pid = im.getAttribute('data-pid') || '';
+        if(!pid) return;
+        var stampKey = 'dp-lretry-' + pid, last = 0;
+        try{ last = Number(localStorage.getItem(stampKey) || 0); }catch(e){}
+        if(last && (Date.now() - last) < 600000) return;   /* 10분에 한 번만 */
+        im.__lretry = true;
+        try{ localStorage.setItem(stampKey, String(Date.now())); }catch(e){}
+        idbGet(pid, function(full){
+          if(!full || full.indexOf('data:image/') !== 0){ im.__lretry = false; return; }
+          var im2 = new Image();
+          im2.onload = function(){
+            makeViewFromImg(im2, function(view){
+              storePhoto(full, view, function(npid, npkey){
+                im.__lretry = false;
+                if(!npid || npid.charAt(0) === 'l') return;
+                im.setAttribute('data-pid', npid);
+                if(npkey) im.setAttribute('data-pkey', npkey); else im.removeAttribute('data-pkey');
+                loadPhotoView(npid, npkey, function(v){ if(v) im.src = v; });
+                saveNow();
+              }, {quiet: true});
+            });
+          };
+          im2.onerror = function(){ im.__lretry = false; };
+          im2.src = full;
+        });
+      })(imgs[i]);
+    }
+  }
+
+  window.__dpPhotos = {prefetch: prefetchPhotos, touch: touchPhotoBins, load: loadPhoto, migrate: migrateInlinePhotos, retryLocal: retryLocalPhotos};
   setTimeout(function(){ prefetchPhotos(); }, 100);
   setTimeout(function(){ migrateInlinePhotos(); }, 1500);
   setTimeout(touchPhotoBins, 6000);
-  function compressImage(file, maxDim, quality, cb, maxChars, minDim){
-    var cap = maxChars || 42000;
-    var floorDim = minDim || 150;
+  setTimeout(retryLocalPhotos, 6500);
+  window.addEventListener('online', function(){ setTimeout(retryLocalPhotos, 800); });
+  /* 파일을 한 번만 읽어 디코딩한다(같은 사진을 초소형·썸네일·원본으로 세 번 읽지 않는다) */
+  function decodeImageFile(file, cb){
     var fr = new FileReader();
     fr.onload = function(){
       var img = new Image();
-      img.onload = function(){
-        var w = img.width || 1, h = img.height || 1;
-        if(w > maxDim || h > maxDim){
-          if(w >= h){ h = Math.round(h * maxDim / w); w = maxDim; }
-          else { w = Math.round(w * maxDim / h); h = maxDim; }
-        }
-        var out = '';
-        var scale = 1;
-        var q = quality;
-        for(var tries = 0; tries < 16; tries++){
-          out = encodeCanvas(drawScaled(img, w * scale, h * scale), q);
-          if(!out) break;
-          if(out.length <= cap) break;
-          /* 화질은 어느 선까지만 낮추고, 그 뒤엔 해상도를 줄인다 */
-          if(q > 0.62) q = Math.max(0.62, q - 0.06);
-          else scale = scale * 0.8;
-          if(Math.min(w, h) * scale < floorDim) break;
-        }
-        cb(out);
-      };
-      img.onerror = function(){ cb(''); };
+      img.onload = function(){ cb(img); };
+      img.onerror = function(){ cb(null); };
       img.src = String(fr.result || '');
     };
-    fr.onerror = function(){ cb(''); };
-    fr.readAsDataURL(file);
+    fr.onerror = function(){ cb(null); };
+    try{ fr.readAsDataURL(file); }catch(e){ cb(null); }
+  }
+  function compressImgEl(img, maxDim, quality, cb, maxChars, minDim){
+    if(!img) return cb('');
+    var cap = maxChars || 42000;
+    var floorDim = minDim || 150;
+    var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+    if(w > maxDim || h > maxDim){
+      if(w >= h){ h = Math.round(h * maxDim / w); w = maxDim; }
+      else { w = Math.round(w * maxDim / h); h = maxDim; }
+    }
+    cb(encodeShrinking(img, w, h, quality, 0.62, cap, floorDim, 16, 0.8));
+  }
+  function compressImage(file, maxDim, quality, cb, maxChars, minDim){
+    decodeImageFile(file, function(img){ compressImgEl(img, maxDim, quality, cb, maxChars, minDim); });
+  }
+  /* 여러 해상도 순서대로 시도 — 앞 단계가 실패(빈 문자열)하면 다음 단계로 */
+  function tryTiers(img, tiers, i, cb){
+    if(i >= tiers.length) return cb('');
+    var t = tiers[i];
+    compressImgEl(img, t[0], t[1], function(out){
+      if(out) return cb(out);
+      tryTiers(img, tiers, i + 1, cb);
+    }, t[2], t[3]);
   }
 
   function pickTargetCol(){
@@ -3186,32 +3307,53 @@
     box.appendChild(fig);
   }
 
+  /* 2026-12-21 사진 한 장 처리 — 원본을 한 번만 디코딩하고, view(썸네일)·full(원본)을 만들지 못하면
+     더 낮은 해상도로 다시 시도한다. 그래도 실패하면 초소형 표시만 덩그러니 넣지 않고 안내만 띄운다. */
+  function addOneFile(file, col, done){
+    decodeImageFile(file, function(img){
+      if(!img){ done('fail'); return; }
+      compressImgEl(img, 150, 0.55, function(tiny){
+        if(!tiny){ done('fail'); return; }
+        tryTiers(img, [[420, 0.72, VIEW_CAP, 200], [340, 0.70, VIEW_CAP, 160], [260, 0.66, VIEW_CAP, 120]], 0, function(view){
+          if(!view){ done('fail'); return; }
+          tryTiers(img, [[1600, 0.86, FULL_CAP, 400], [1200, 0.84, FULL_CAP, 300], [800, 0.80, FULL_CAP, 200]], 0, function(full){
+            if(!full){ done('fail'); return; }
+            storePhoto(full, view, function(pid, pkey){
+              addPhotoToCol(col, tiny, pid, pkey);
+              done(pid && pid.charAt(0) === 'l' ? 'local' : 'ok');
+            });
+          });
+        });
+      }, TINY_CAP, 90);
+    });
+  }
+
   if(photoInput){
     photoInput.addEventListener('change', function(){
       var files = photoInput.files;
       var col = photoTargetCol || pickTargetCol();
       if(!files || !files.length || !col) return;
       var list = Array.prototype.slice.call(files);
-      var idx = 0;
+      var idx = 0, added = 0, prepFailed = 0, localOnly = 0;
       function next(){
         if(idx >= list.length){
-          saveNow();
-          toast('<b>사진을 첨부했어요</b>사진은 원본 화질로 따로 보관돼요. 누르면 크게 보이고, 아래에 메모도 적을 수 있어요.');
+          if(added) saveNow();
+          if(localOnly){
+            toast('<b>사진은 넣었지만 저장에 실패했어요</b>이 기기에만 보관했어요. 잠시 뒤 자동으로 다시 올려 볼게요.');
+          } else if(prepFailed && !added){
+            toast('<b>사진을 준비하지 못했어요</b>다시 시도해 주세요.');
+          } else if(added){
+            toast('<b>사진을 첨부했어요</b>사진은 원본 화질로 따로 보관돼요. 누르면 크게 보이고, 아래에 메모도 적을 수 있어요.');
+          }
           return;
         }
         var f = list[idx++];
-        compressImage(f, 150, 0.55, function(tiny){
-          if(!tiny){ next(); return; }
-          compressImage(f, 420, 0.72, function(view){
-            compressImage(f, 1600, 0.86, function(full){
-              if(!full || !view){ addPhotoToCol(col, tiny, '', ''); next(); return; }
-              storePhoto(full, view, function(pid, pkey){
-                addPhotoToCol(col, tiny, pid, pkey);
-                next();
-              });
-            }, FULL_CAP, 400);
-          }, VIEW_CAP, 200);
-        }, TINY_CAP, 90);
+        addOneFile(f, col, function(status){
+          if(status === 'ok') added++;
+          else if(status === 'local'){ added++; localOnly++; }
+          else prepFailed++;
+          next();
+        });
       }
       next();
     });
@@ -4190,7 +4332,7 @@
       restoreView(v);
       if(!VIEW){
         try{ localStorage.setItem(LS_KEY, app.innerHTML); }catch(e){}
-        try{ if(window.__dpPhotos){ setTimeout(function(){ window.__dpPhotos.migrate(); window.__dpPhotos.prefetch(); }, 500); setTimeout(window.__dpPhotos.touch, 1500); } }catch(e){}
+        try{ if(window.__dpPhotos){ setTimeout(function(){ window.__dpPhotos.migrate(); window.__dpPhotos.prefetch(); }, 500); setTimeout(function(){ window.__dpPhotos.touch(); if(window.__dpPhotos.retryLocal) window.__dpPhotos.retryLocal(); }, 1500); } }catch(e){}
       } else {
         /* 보기 전용: 사진 통을 만들지 않고, 이미 있는 사진만 미리 받아 둔다 */
         try{ if(window.__dpPhotos && window.__dpPhotos.prefetch) setTimeout(window.__dpPhotos.prefetch, 500); }catch(e){}
